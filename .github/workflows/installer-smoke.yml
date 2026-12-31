@@ -122,6 +122,7 @@ jobs:
           repository: nextz0123/azure-code
           run-id: ${{ steps.provenance.outputs.run_id }}
           artifact-ids: ${{ steps.provenance.outputs.artifact_id }}
+          merge-multiple: true
           path: ${{ runner.temp }}/azure-code-installer-smoke-${{ github.run_id }}-${{ github.run_attempt }}/artifacts
 
       - name: Verify installer bytes, PE metadata and signature before execution
