@@ -13,6 +13,7 @@ import { createEffect, createMemo, createSignal, on, untrack, type Component, Fo
 import { useLanguage } from "@/runtime/i18n/language"
 import { useModels } from "@/providers/models/models"
 import { LARPCODE_DETAILS_URL } from "@/providers/models/provider-group"
+import { providerDisplayName } from "@/providers/models/provider-label"
 import { ExternalLink } from "@/runtime/platform/external-link"
 import { useServerSDK } from "@/runtime/server/client"
 import { formatServerError } from "@/runtime/server/errors"
@@ -530,7 +531,9 @@ export const SettingsProviders: Component<{
                               <ProviderModelIcon provider={item} class="settings-provider-icon shrink-0" />
                               <div class="settings-provider-copy">
                                 <div class="settings-provider-main">
-                                  <span class="settings-provider-name truncate">{item.name}</span>
+                                  <span class="settings-provider-name truncate">
+                                    {providerDisplayName(item, language.t("dialog.provider.larpcode.name"))}
+                                  </span>
                                   <Badge>{language.t("dialog.provider.larpcode.badge")}</Badge>
                                   <Badge>
                                     {Object.keys(item.models).length > 0

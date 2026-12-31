@@ -38,6 +38,10 @@ export type WordmarkState =
 export type WordmarkEvent =
   | { readonly type: "board.mounted"; readonly board: PinBoardHandle }
   | { readonly type: "grab" }
+  /** Leave the optional original wordmark without retaining its pin board or game handles. */
+  | { readonly type: "brand.reset" }
+  /** The pointer capture was interrupted; unlike a release, never commit a drop or start the game. */
+  | { readonly type: "cancel"; readonly reducedMotion: boolean }
   | { readonly type: "drag.slip"; readonly reducedMotion: boolean }
   /** `nearHole`: the lodger, its drop point or the pointer is within the "O" counter's pull. */
   | {
@@ -84,6 +88,8 @@ export function transitionWordmark(state: WordmarkState, event: WordmarkEvent): 
 }
 
 function next(state: WordmarkState, event: WordmarkEvent): WordmarkState {
+  if (event.type === "brand.reset") return HIDDEN
+
   if (event.type === "board.mounted") {
     if (!("board" in state) || state.board === event.board) return state
 
@@ -101,6 +107,13 @@ function next(state: WordmarkState, event: WordmarkEvent): WordmarkState {
   if (event.type === "drag.slip") return state.status === "drag" ? pop(event.reducedMotion) : state
 
   if (event.type === "release") return release(state, event)
+
+  if (event.type === "cancel") {
+    if (state.status === "drag") return event.reducedMotion ? HIDDEN : SNAP
+    if (state.status === "carry")
+      return { status: event.reducedMotion ? "idle" : "return", board: state.board }
+    return state
+  }
 
   if (event.type === "carry.frame") {
     if (state.status !== "carry") return state

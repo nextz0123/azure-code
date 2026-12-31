@@ -91,6 +91,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## usque v5.0.0 (MIT)
+
+- Source: <https://github.com/Diniboy1123/usque/tree/v5.0.0>.
+- Copyright © 2025, github.com/Diniboy1123.
+- Full MIT license: <https://github.com/Diniboy1123/usque/blob/v5.0.0/LICENSE.md>;
+  bundled with the helper in `deps/warp/LICENSE.usque`.
+
 ## Kilo Free gateway (LarpCode Free)
 
 LarpCode Free is a built-in keyless provider that sends requests to Kilo's
@@ -107,9 +114,10 @@ suitable for production or sensitive data work.
 ## Other bundled third-party binaries
 
 - **Tor Expert Bundle** (v16.0.1) — app-owned Tor tunnels. Tor is distributed
-  under the BSD 3-Clause license by the Tor Project; the license and attribution
-  files are included in the Tor Expert Bundle and at
-  <https://www.torproject.org/>.
+  under the BSD 3-Clause license by the Tor Project. The upstream expert
+  bundle includes individual notices for Tor, transports and bundled libraries;
+  copies are shipped in `deps/tor/licenses/`. See <https://www.torproject.org/>.
+  Azure Code is not sponsored by the Tor Project.
 - **curl-impersonate** (v2.3.2, lexiforest fork) — TLS-fingerprint transport
   for `opencode.ai` requests. Distributed under the MIT License,
   Copyright (c) 2026 curl_cffi developers:

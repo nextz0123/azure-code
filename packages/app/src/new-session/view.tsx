@@ -75,6 +75,7 @@ export function NewSessionView(props: {
   )
 
   const settings = useSettings()
+  const language = useLanguage()
 
   const [wordmark, setWordmark] = createSignal(createWordmarkState(false))
   const [logo, setLogo] = createSignal<HTMLDivElement>()
@@ -121,6 +122,11 @@ export function NewSessionView(props: {
               onEvent={dispatchWordmark}
               play
               sound={settings.sounds.interfaceEnabled}
+              brand={{
+                showGame: language.t("home.wordmarkGame.show"),
+                hideGame: language.t("home.wordmarkGame.hide"),
+                interact: language.t("home.wordmarkGame.interact"),
+              }}
             />
             <div class="mt-8 flex flex-col gap-3">
               <div data-slot="new-session-composer" class="flex flex-col gap-1">

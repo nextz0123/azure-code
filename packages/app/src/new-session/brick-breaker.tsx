@@ -462,6 +462,12 @@ function mountGame(
 
   const onKey = (event: KeyboardEvent) => {
     if (!acceptsBrickBreakerInput(state)) return
+    // Keep native Space activation for the accessible return-to-logo button.
+    if (
+      event.key === " " &&
+      event.target instanceof Element &&
+      event.target.closest('[data-slot="wordmark-game-toggle"]')
+    ) return
     const down = event.type === "keydown"
 
     if (event.key === "Escape" && down) dispatch({ type: "quit", now: performance.now() / 1000 })

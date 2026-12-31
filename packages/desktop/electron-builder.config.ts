@@ -126,6 +126,8 @@ const getBase = (appId: string): Configuration => {
       "!**/node_modules/js-yaml/bin{,/**/*}",
     ],
     extraResources: [
+      { from: "../../LICENSE", to: "LICENSE" },
+      { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
       {
         from: "resources/",
         to: "",

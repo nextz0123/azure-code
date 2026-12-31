@@ -11,6 +11,7 @@ import { OpenCodeLogo } from "@/providers/opencode-logo"
 import { useLanguage } from "@/runtime/i18n/language"
 import { ExternalLink } from "@/runtime/platform/external-link"
 import customManagedProvider from "@/providers/custom-managed-provider.svg"
+import { providerDisplayName } from "./provider-label"
 import "@/settings/settings.css"
 
 type ModelProvider = { id: string; canonical?: string; name: string }
@@ -117,7 +118,7 @@ export function ProviderModelSections<T extends ModelItem>(props: {
   const name = (group: ModelGroup<T>) =>
     group.category === "opencode" && group.items.every((item) => !item.cost?.input)
       ? language.t("provider.connect.opencode.freeName")
-      : group.items[0].provider.name
+      : providerDisplayName(group.items[0].provider, language.t("dialog.provider.larpcode.name"))
 
   function Header(input: {
     id: string
@@ -264,7 +265,9 @@ export function ProviderModelGroup(props: {
         >
           <span class="provider-model-group-label">
             <ProviderModelIcon provider={props.provider} class="shrink-0" />
-            <bdi class="provider-model-group-title">{props.name ?? props.provider.name}</bdi>
+            <bdi class="provider-model-group-title">
+              {props.name ?? providerDisplayName(props.provider, language.t("dialog.provider.larpcode.name"))}
+            </bdi>
             <Show when={props.provider.id === "larpcode"}>
               <Badge>{language.t("dialog.provider.larpcode.badge")}</Badge>
             </Show>

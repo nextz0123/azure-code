@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="packages/desktop/icons/prod/icon.png" width="144" alt="Rimuru em forma de slime azul" />
+  <img src="packages/desktop/icons/prod/icon.png" width="144" alt="Emblema geométrico coral do Azure Code" />
 
 # Azure Code
 
@@ -27,6 +27,6 @@ O aplicativo desktop usa um perfil próprio. As atualizações automáticas do d
 
 ## Créditos e licença
 
-O Azure Code é um projeto independente baseado no [LarpCode](https://github.com/Tazmyan/LarpCode), que deriva do [OpenCode](https://github.com/anomalyco/opencode). O ícone é uma ilustração do Rimuru em forma de slime.
+O Azure Code é um projeto independente baseado no [LarpCode](https://github.com/Tazmyan/LarpCode), que deriva do [OpenCode](https://github.com/anomalyco/opencode). A identidade visual usa um emblema geométrico coral próprio.
 
 [Licença MIT](LICENSE) · [Atribuições e componentes de terceiros](THIRD_PARTY_NOTICES.md)

@@ -173,6 +173,10 @@ export const dict = {
   "ui.promptInput.chooseAgent": "Escolher agente",
   "ui.promptInput.chooseModel": "Escolher modelo",
   "ui.promptInput.chooseVariant": "Escolher variante do modelo",
+  "ui.promptInput.effort.title": "Esforço",
+  "ui.promptInput.effort.lower": "Menor esforço",
+  "ui.promptInput.effort.providerDefault": "Usando o padrão do provedor. Selecione um nível para substituir.",
+  "ui.promptInput.effort.higher": "Maior esforço",
   "ui.promptInput.send": "Enviar",
   "ui.promptInput.stop": "Parar",
 

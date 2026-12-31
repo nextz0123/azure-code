@@ -29,6 +29,42 @@ const c = { id: "ses_tab_c", title: "Tab C session" }
 
 test.use({ serviceWorkers: "block" })
 
+test("compact workspace navigation dismisses the overlay on navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 850, height: 800 })
+  await openSession(page, { name: "CompactNavigation" })
+
+  const drawer = page.getByRole("dialog", { name: "Workspace navigation" })
+  const openSidebar = page.getByRole("button", { name: "Expand sidebar", exact: true })
+  await openSidebar.click()
+  await drawer.getByRole("button", { name: "Sessions", exact: true }).click()
+  await expect(page).toHaveURL("/")
+  await expect(drawer).toBeHidden()
+
+  await openSidebar.click()
+  await drawer.getByRole("button", { name: "Sessions", exact: true }).click()
+  await expect(drawer).toBeHidden()
+
+  await openSidebar.click()
+  await drawer.getByRole("button", { name: "Providers", exact: true }).click()
+  await expect(page.getByTestId("settings-screen").getByRole("heading", { name: "Providers", exact: true })).toBeVisible()
+  await expect(drawer).toBeHidden()
+})
+
+test("compact workspace navigation does not reopen after resizing", async ({ page }) => {
+  await page.setViewportSize({ width: 850, height: 800 })
+  await openSession(page, { name: "CompactResize" })
+  const drawer = page.getByRole("dialog", { name: "Workspace navigation" })
+  const openSidebar = page.getByRole("button", { name: "Expand sidebar", exact: true })
+  await openSidebar.click()
+  await expect(drawer).toBeVisible()
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(drawer).toBeHidden()
+  await page.setViewportSize({ width: 850, height: 800 })
+  await expect(openSidebar).toBeVisible()
+  await expect(drawer).toBeHidden()
+})
+
 test("recently closed shows ten sessions and searches older closures in close order", async ({ page }) => {
   const sessions = Array.from({ length: 100 }, (_, index) => ({
     id: `ses_closed_${index}`,

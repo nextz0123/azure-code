@@ -98,6 +98,29 @@ describe("wordmark lodger", () => {
     expect(replay([{ type: "settled", phase: "snap" }], snap.state).state.status).toBe("hidden")
   })
 
+  test("leaving the optional wordmark resets the board and game handles", () => {
+    for (const active of [IDLE, GAME, replay([grab], IDLE).state]) {
+      const hidden = replay([{ type: "brand.reset" }], active).state
+      expect(hidden).toEqual({ status: "hidden" })
+      expect(selectPinBoard(hidden, logo)).toBeUndefined()
+      expect(selectBrickBreaker(hidden)).toBeUndefined()
+    }
+  })
+
+  test("interrupted pointer capture returns the lodger without committing a drop", () => {
+    const cancel = (reducedMotion: boolean): WordmarkEvent => ({ type: "cancel", reducedMotion })
+    expect(replay([grab, cancel(false)]).state.status).toBe("snap")
+    expect(replay([grab, cancel(true)]).state.status).toBe("hidden")
+    const carried = replay([grab, frame({ over: true })], IDLE).state
+    expect(selectWordmarkDropOver(carried)).toBe(true)
+    const cancelled = replay([cancel(false)], carried).state
+    expect(cancelled).toEqual({ status: "return", board })
+    expect(selectWordmarkDropOver(cancelled)).toBe(false)
+    expect(selectBrickBreaker(cancelled)).toBeUndefined()
+    expect(replay([cancel(true)], carried).state).toEqual({ status: "idle", board })
+    expect(replay([cancel(false)], IDLE).state).toBe(IDLE)
+  })
+
   // Bug: the board handle stayed in a plain object after the pin board unmounted.
   test("packing the lodger back drops the pin board and its handle", () => {
     const pack = replay([grab, frame({ inHole: true })], IDLE)

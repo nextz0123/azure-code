@@ -56,6 +56,7 @@ import {
 import { formatKeybindParts, matchKeybind, parseKeybind } from "@/shell/commands/command"
 import { createEventListener } from "@solid-primitives/event-listener"
 import { matchesModelSearch } from "./search"
+import { providerDisplayName } from "./provider-label"
 import { SettingsList } from "@/settings/list"
 import {
   CONSOLE_GROUP_KEY,
@@ -485,6 +486,7 @@ function createModelSelectorController(input: {
   onSelect: () => void
 }) {
   const model = input.model ?? useLocal().model
+  const language = useLanguage()
 
   const allModels = createMemo(() =>
     model
@@ -499,7 +501,14 @@ function createModelSelectorController(input: {
       const query = search.trim()
 
       const filtered = query
-        ? allModels().filter((item) => matchesModelSearch(query, [item.name, item.id, item.provider.name]))
+        ? allModels().filter((item) =>
+            matchesModelSearch(query, [
+              item.name,
+              item.id,
+              item.provider.name,
+              providerDisplayName(item.provider, language.t("dialog.provider.larpcode.name")),
+            ]),
+          )
         : allModels()
 
       return [...filtered].sort((a, b) => a.name.localeCompare(b.name))
@@ -535,6 +544,7 @@ function createModelSelectorController(input: {
 }
 
 function createProviderLabels(all: () => ModelItem[]) {
+  const language = useLanguage()
   const managed = createMemo(() => consoleModelGroup(all()))
   const managedIDs = createMemo(() => new Set(managed()?.providers.map((provider) => provider.id)))
   const canonical = (provider: ModelItem["provider"]) => provider.canonical ?? provider.id.replace(/^console-/, "")
@@ -552,7 +562,9 @@ function createProviderLabels(all: () => ModelItem[]) {
     name: (provider: ModelItem["provider"]) => {
       const group = managed()
 
-      return group && managedIDs().has(provider.id) ? consoleProviderName(group, provider.name) : provider.name
+      return group && managedIDs().has(provider.id)
+        ? consoleProviderName(group, provider.name)
+        : providerDisplayName(provider, language.t("dialog.provider.larpcode.name"))
     },
     // The workspace badge only disambiguates a managed provider that is also connected directly.
     workspace: (provider: ModelItem["provider"]) => {
@@ -968,7 +980,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
             </span>
           </Show>
           {/* Favorites and Recent mix providers, so their rows name one, with its workspace when its header has one. */}
-          <Show when={row.model.group.title}>
+          <Show when={row.model.group.title && item().provider.id !== "larpcode"}>
             <span class="min-w-0 shrink-[999] truncate text-v2-text-text-faint">{labels.name(item().provider)}</span>
             <Show when={labels.workspace(item().provider)}>
               {(workspace) => <Badge class="shrink-0">{workspace()}</Badge>}

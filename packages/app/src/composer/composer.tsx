@@ -8,6 +8,7 @@ import { Keybind } from "@opencode/ui/keybind"
 import { Slash } from "@opencode/ui/slash"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { ComposerEditor } from "./editor/editor"
+import { ComposerMascot } from "./mascot"
 import { DialogSelectModel, ModelSelectorDrawer } from "@/providers/models/select-dialog"
 import { DialogSelectModelUnpaid } from "@/providers/models/unpaid"
 import { formatKeybind, useCommand } from "@/shell/commands/command"
@@ -57,7 +58,8 @@ export function Composer(props: {
   }
 
   return (
-    <div class="flex flex-col gap-3">
+    <div class="relative flex flex-col gap-3">
+      <ComposerMascot working={props.model.view.submit.working?.()} />
       <ComposerEditor
         controller={props.model}
         borderUnderlay={props.borderUnderlay}

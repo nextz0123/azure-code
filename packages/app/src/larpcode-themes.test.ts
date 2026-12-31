@@ -2,10 +2,18 @@ import { describe, expect, test } from "bun:test"
 import { DEFAULT_THEME, KITS, KIT_SEEDS, LEGACY_THEME_MAP, desktopBackground, palette, themeKit } from "./larpcode-themes"
 
 describe("LarpCode theme kits", () => {
-  test("ships the six curated kits with the locked metadata", () => {
+  test("ships the seven curated kits with the locked metadata", () => {
     expect(
       KITS.map(({ id, label, family, tagline, bg, accent }) => ({ id, label, family, tagline, bg, accent })),
     ).toEqual([
+      {
+        id: "azure-coral",
+        label: "Azure Coral",
+        family: "dark",
+        tagline: "Deep black, coral accents",
+        bg: "oklch(0.145 0.012 25)",
+        accent: "oklch(0.74 0.16 25)",
+      },
       {
         id: "graphite",
         label: "Graphite",
@@ -55,7 +63,7 @@ describe("LarpCode theme kits", () => {
         accent: "oklch(0.5 0.1 245)",
       },
     ])
-    expect(DEFAULT_THEME).toBe("graphite")
+    expect(DEFAULT_THEME).toBe("azure-coral")
   })
 
   test.each([
@@ -86,9 +94,9 @@ describe("LarpCode theme kits", () => {
 
   test("current and unknown IDs resolve predictably", () => {
     for (const kit of KITS) expect(themeKit(kit.id)).toBe(kit)
-    expect(themeKit("does-not-exist").id).toBe("graphite")
-    expect(themeKit(undefined).id).toBe("graphite")
-    expect(themeKit(null).id).toBe("graphite")
+    expect(themeKit("does-not-exist").id).toBe("azure-coral")
+    expect(themeKit(undefined).id).toBe("azure-coral")
+    expect(themeKit(null).id).toBe("azure-coral")
   })
 
   test("palette derives surfaces with the shared radii", () => {
@@ -111,9 +119,9 @@ describe("LarpCode theme kits", () => {
     }
     expect(desktopBackground("linen", "dark")).toBe(KIT_SEEDS.paper!.bg)
     expect(desktopBackground("clear", "light")).toBe(KIT_SEEDS.graphite!.bg)
-    expect(desktopBackground(undefined, "dark")).toBe(KIT_SEEDS.graphite!.bg)
+    expect(desktopBackground(undefined, "dark")).toBe(KIT_SEEDS["azure-coral"]!.bg)
     expect(desktopBackground(undefined, "light")).toBe(KIT_SEEDS.paper!.bg)
-    expect(desktopBackground("unknown", "dark")).toBe(KIT_SEEDS.graphite!.bg)
+    expect(desktopBackground("unknown", "dark")).toBe(KIT_SEEDS["azure-coral"]!.bg)
     expect(desktopBackground("unknown", "light")).toBe(KIT_SEEDS.paper!.bg)
     for (const kit of KITS) expect(KIT_SEEDS[kit.id]!.bg).toMatch(/^#[0-9a-f]{6}$/)
   })

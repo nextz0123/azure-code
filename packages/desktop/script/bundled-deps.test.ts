@@ -53,7 +53,7 @@ describe("bundled desktop egress dependencies", () => {
     expect(macBundledBinaries(dir, "windows-x64")).toBeUndefined()
     expect(macBundledBinaries(dir, "darwin-arm64")).toBeUndefined()
 
-    for (const file of ["warp/wireproxy", "warp/wgcf", "tor/tor", "impersonate/curl-impersonate"]) {
+    for (const file of ["warp/wireproxy", "warp/wgcf", "warp/usque", "tor/tor", "tor/lyrebird", "tor/conjure-client", "impersonate/curl-impersonate"]) {
       const target = path.join(dir, file)
       fs.mkdirSync(path.dirname(target), { recursive: true })
       fs.writeFileSync(target, "binary")
@@ -62,7 +62,10 @@ describe("bundled desktop egress dependencies", () => {
     expect(macBundledBinaries(dir, "darwin-arm64")).toEqual([
       "Contents/Resources/deps/warp/wireproxy",
       "Contents/Resources/deps/warp/wgcf",
+      "Contents/Resources/deps/warp/usque",
       "Contents/Resources/deps/tor/tor",
+      "Contents/Resources/deps/tor/lyrebird",
+      "Contents/Resources/deps/tor/conjure-client",
       "Contents/Resources/deps/impersonate/curl-impersonate",
     ])
     expect(macBundledBinaries(dir, "linux-x64")).toBeUndefined()
@@ -70,7 +73,7 @@ describe("bundled desktop egress dependencies", () => {
 
   test.skipIf(process.platform === "win32")("marks bundled POSIX binaries executable", async () => {
     const resources = path.join(root, "posix")
-    const files = ["warp/wireproxy", "warp/wgcf", "tor/tor", "impersonate/curl-impersonate"]
+    const files = ["warp/wireproxy", "warp/wgcf", "warp/usque", "tor/tor", "tor/lyrebird", "tor/conjure-client", "impersonate/curl-impersonate"]
 
     for (const file of files) {
       const target = path.join(resources, file)

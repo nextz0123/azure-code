@@ -1,6 +1,7 @@
 # Azure Code Desktop
 
-The Azure Code desktop app, built with Electron on top of OpenCode.
+The Azure Code desktop app, built with Electron on top of LarpCode and OpenCode.
+See the [MIT license](../../LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md).
 
 ## Development
 
@@ -13,7 +14,9 @@ bun dev
 
 `bun run build` prepares `resources/` (icons, metainfo and the bundled CLI) and builds the app into `out/`.
 `bun run pack` then packages it, unsigned, into `dist/desktop/` at the repository root: a `.app` tarball on macOS,
-the unpacked app on Windows, and AppImage/deb/rpm on Linux. The release workflow signs and notarizes afterwards.
+the unpacked app on Windows, and AppImage/deb/rpm on Linux. These package targets exist locally;
+the checked-in release workflow builds the Windows x64 Inno installer and Windows/Linux CLI binaries
+and does not sign or notarize them.
 
 ```bash
 bun run build && bun run pack
@@ -37,13 +40,19 @@ Both read the same environment as every other release package:
 | `OPENCODE_VERSION` | Concrete display version stamped into the app and its packages. Defaults to the repo-root `VERSION`; `0.0.0-*` values are build metadata only. |
 | `OPENCODE_TARGET`  | `darwin-arm64`, `darwin-x64`, `windows-arm64`, `windows-x64`, `linux-x64`, `linux-arm64`. Defaults to the host.                            |
 
-The display version comes from the repo-root `VERSION` file (currently
-`1.1.0`). A concrete non-preview `OPENCODE_VERSION` wins for release builds;
+The display version comes from the repo-root [`VERSION`](../../VERSION) file. A concrete non-preview `OPENCODE_VERSION` wins for release builds;
 preview `0.0.0-*` values are never shown in the app. `bun run build`, `bun run
 pack`, and direct `electron-builder` invocations all stamp this version into
 the packaged app so `app.getVersion()` and the About view match `VERSION`.
 Internal workspace `package.json` versions are not display versions and should
 not be bumped for a release.
+
+For the Windows Inno installer, `script/stage-installer.ts` requires the built desktop and verified
+dependencies, then stages `installer/app/`, stamps `VERSION` into the packaged manifest, and passes
+it to Inno Setup as `/DAppVersion`. The installer includes `LICENSE` and `THIRD_PARTY_NOTICES.md`
+at its application root; Electron-builder packages include them under their resources directory.
+Do not compile the `.iss` file without the version argument. The Inno output is
+`installer/dist/AzureCode-Setup.exe`.
 
 The CLI is placed outside `app.asar` in the application's resources directory, and packaging fails if it is missing.
 `bun run build` uses `packages/cli/dist` when that holds the target's CLI. Otherwise `dev` (and `local`, unset or unrecognized)
@@ -90,7 +99,8 @@ egress history) through the sidecar's `/_larpcode/backup` routes.
 
 ## Beta channel
 
-The release workflow publishes the Windows installer from a `v*` tag. The packaged app uses
+The release workflow's publish job creates a draft Windows installer release only for a matching
+`v*` tag. Branch builds and local packaging do not publish. The packaged app uses
 `app.azurecode.desktop` (`app.azurecode.desktop.beta` and `app.azurecode.desktop.dev` for preview
 builds). Automatic updates stay disabled until Azure Code publishes its own update feed.
 

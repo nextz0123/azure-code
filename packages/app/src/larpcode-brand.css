@@ -1,6 +1,6 @@
 /* LarpCode brand themes.
  *
- * Six curated kits: graphite (default), slate, espresso, paper, porcelain, mist.
+ * Seven curated kits: azure-coral (default), graphite, slate, espresso, paper, porcelain, mist.
  * The runtime writes --kit-* variables on :root; these rules provide the same
  * fallback palette before JavaScript runs (and for the boot preload).
  * Every vendor token maps to a --kit-* token once, below.
@@ -9,8 +9,8 @@
 @layer theme {
   :root {
     color-scheme: dark;
-    --kit-bg-base: oklch(0.18 0.005 260);
-    --kit-accent: oklch(0.78 0.03 250);
+    --kit-bg-base: oklch(0.145 0.012 25);
+    --kit-accent: oklch(0.74 0.16 25);
     --kit-toward: oklch(0.98 0.005 260);
     --kit-text: oklch(0.95 0.005 260);
     --kit-text-mix: 36%;
@@ -31,6 +31,12 @@
     --kit-radius-sm: 8px;
     --kit-radius-md: 12px;
     --kit-radius-lg: 16px;
+  }
+
+  :root[data-larp-theme="graphite"] {
+    color-scheme: dark;
+    --kit-bg-base: oklch(0.18 0.005 260);
+    --kit-accent: oklch(0.78 0.03 250);
   }
 
   :root[data-larp-theme="slate"] {

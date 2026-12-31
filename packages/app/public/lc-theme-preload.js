@@ -22,6 +22,7 @@
     lagoon: "mist",
   }
   var kits = {
+    "azure-coral": { family: "dark", bg: "#0f0808" },
     graphite: { family: "dark", bg: "#101214" },
     slate: { family: "dark", bg: "#0d151c" },
     espresso: { family: "dark", bg: "#19120d" },
@@ -31,8 +32,8 @@
   }
   var stored = localStorage.getItem("larpcode:theme")
   if (!stored) stored = localStorage.getItem("opencode-theme-id")
-  var id = String(stored || "graphite").replace(/^larpcode-/, "")
-  if (!kits[id]) id = legacy[id] || "graphite"
+  var id = String(stored || "azure-coral").replace(/^larpcode-/, "")
+  if (!kits[id]) id = legacy[id] || "azure-coral"
   var kit = kits[id]
   var themeId = "larpcode-" + id
 

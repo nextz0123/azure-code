@@ -100,6 +100,23 @@ test.each([
   expect(pickerComboboxView(run([key("ArrowDown")], state).state).active).toBe(active === 0 ? 1 : 0)
 })
 
+test("ArrowUp selects the last suggestion when a folder path has none highlighted", () => {
+  const state = opened("~/", [
+    directory("/home/luke/a"),
+    directory("/home/luke/b"),
+    directory("/home/luke/c"),
+  ])
+
+  expect(pickerComboboxView(state).active).toBe(-1)
+  const up = run([key("ArrowUp")], state)
+  expect(up.preventDefault).toBeTrue()
+  expect(pickerComboboxView(up.state).active).toBe(2)
+  expect(run([key("Enter")], up.state).effects.at(-1)).toEqual({
+    type: "choose.directory",
+    path: "/home/luke/c",
+  })
+})
+
 test("arrow keys wrap through the list and reopen a closed list after a search", () => {
   const state = opened("~/op", [directory("/home/luke/a"), directory("/home/luke/b")])
   const up = run([key("ArrowUp")], state)

@@ -61,6 +61,7 @@ import {
 } from "./machine"
 import { composerHistoryPreviewHeight, composerPopoverActiveID, isComposerPopoverOpen } from "../suggestions/machine"
 import { QuoteCommentEditor } from "./quote-comment"
+import { ComposerEffortControl } from "./effort-control"
 import { selectQuoteCommentView, type QuoteCommentController } from "../quote-comment-machine"
 import "../attachments/attachments.css"
 import "./editor.css"
@@ -499,12 +500,18 @@ export function ComposerEditor(props: ComposerEditorProps) {
                 <Show when={view.variant} keyed>
                   {(control) => (
                     <Show when={control.options().length > 1}>
-                      <ComposerEditorConfiguredSelect
-                        mobileDrawer
+                      <ComposerEffortControl
                         title={i18n.t("ui.promptInput.chooseVariant")}
-                        keybind={["Shift", "Mod", "D"]}
                         control={control}
-                        class={control.current() === "default" ? "composer-variant-default" : undefined}
+                        fallback={
+                          <ComposerEditorConfiguredSelect
+                            mobileDrawer
+                            title={i18n.t("ui.promptInput.chooseVariant")}
+                            keybind={["Shift", "Mod", "D"]}
+                            control={control}
+                            class={control.current() === "default" ? "composer-variant-default" : undefined}
+                          />
+                        }
                       />
                     </Show>
                   )}

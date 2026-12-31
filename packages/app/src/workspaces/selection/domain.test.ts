@@ -559,8 +559,19 @@ test("listing a folder passes the abort signal to the request", async () => {
   expect(signals).toEqual([controller.signal])
 })
 
+test("file searches use Windows case-insensitive directory prefixes and preserve file casing", () => {
+  expect(pickerFileSearchQuery("C:/Repo", "c:/repo/src/Main.ts", "C:/Users/Test")).toBe("src/Main.ts")
+  expect(pickerFileSearchQuery("C:/Repo", "c:/repo", "C:/Users/Test")).toBe("")
+  expect(pickerFileSearchQuery("C:/", "c:/src/Main.ts", "C:/Users/Test")).toBe("src/Main.ts")
+  expect(pickerFileSearchQuery("//Server/Share/Repo", "//server/share/repo/Main.ts", "")).toBe("Main.ts")
+  expect(pickerFileSearchQuery("C:/Users/Example", "~/src/Main.ts", "C:\\Users\\Example")).toBe("src/Main.ts")
+  expect(pickerFileSearchQuery("/repo", "/Repo/Main.ts", "/home/test")).toBe("/Repo/Main.ts")
+  expect(pickerFileSearchQuery("C:/Repo", "C:/Repo-other/Main.ts", "")).toBe("C:/Repo-other/Main.ts")
+})
+
 test("wraps autocomplete keyboard navigation", () => {
   expect(nextSuggestionIndex(-1, 1, 4)).toBe(0)
+  expect(nextSuggestionIndex(-1, -1, 4)).toBe(3)
   expect(nextSuggestionIndex(3, 1, 4)).toBe(0)
   expect(nextSuggestionIndex(0, -1, 4)).toBe(3)
   expect(nextSuggestionIndex(0, 1, 0)).toBe(-1)

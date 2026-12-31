@@ -23,6 +23,23 @@ test("keeps the newest model of each provider and family", () => {
   ])
 })
 
+test("keeps independent models whose providers do not supply a family", () => {
+  expect(
+    latestModels([
+      model("local", "first", "2026-03-01"),
+      model("local", "second", "2026-04-01"),
+      model("local", "third", "2026-05-01", ""),
+      model("local", "old-known", "2026-02-01", "first"),
+      model("local", "new-known", "2026-06-01", "first"),
+    ]),
+  ).toEqual([
+    { providerID: "local", modelID: "first" },
+    { providerID: "local", modelID: "second" },
+    { providerID: "local", modelID: "third" },
+    { providerID: "local", modelID: "new-known" },
+  ])
+})
+
 test("a tie in release date keeps the first model listed", () => {
   expect(
     latestModels([model("a", "first", "2026-01-01", "f"), model("a", "second", "2026-01-01", "f")]),

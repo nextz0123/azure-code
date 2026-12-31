@@ -9,7 +9,7 @@ export default {
   component: NewSessionWordmark,
 }
 
-function Panel(props: { pins: boolean }) {
+function Panel(props: { pins: boolean; branded?: boolean }) {
   const [state, setState] = createSignal(createWordmarkState(props.pins))
   const [logo, setLogo] = createSignal<HTMLDivElement>()
   const dispatch = (event: WordmarkEvent) => untrack(() => setState(transitionWordmark(state(), event).state))
@@ -21,7 +21,13 @@ function Panel(props: { pins: boolean }) {
     >
       <div class="absolute inset-x-0 top-[25%] flex justify-center px-6">
         <div class="w-full max-w-[720px]">
-          <NewSessionWordmark ref={setLogo} state={state} onEvent={dispatch} sound={() => true} />
+          <NewSessionWordmark
+            ref={setLogo}
+            state={state}
+            onEvent={dispatch}
+            sound={() => true}
+            brand={props.branded ? { showGame: "Wordmark game", hideGame: "Back to logo", interact: "Interact with the wordmark mascot" } : undefined}
+          />
           <form
             data-component="composer"
             class="mt-8 h-24 w-full rounded-xl bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
@@ -49,4 +55,8 @@ export const Flat = {
 
 export const PinBoard = {
   render: () => <Panel pins={true} />,
+}
+
+export const Branded = {
+  render: () => <Panel pins={false} branded />,
 }

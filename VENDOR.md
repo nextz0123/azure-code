@@ -4,9 +4,10 @@ Azure Code started from [LarpCode v1.1.2](https://github.com/Tazmyan/LarpCode/tr
 
 ## Vendored upstream
 
-LarpCode is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT). This repository
-carries the OpenCode monorepo directly rather than a submodule or subtree, and the fork's history
-was squashed, so there is no stored git link to an upstream commit. `.upstream-sync.json` records
+LarpCode is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT). Azure Code imports
+the resulting monorepo directly as an independent repository rather than a submodule or subtree.
+The imported history is squashed; there is no Git parent link to the upstream repository.
+`.upstream-sync.json` records
 the last known upstream base commit and the latest commit seen; this table mirrors that state so a
 future sync starts from a known point instead of archaeology.
 
@@ -77,9 +78,9 @@ plug into:
 
 1. Run `bun script/upstream-sync.ts check` and review the upstream delta against the recorded base.
 2. Merge upstream changes, resolving around the LarpCode-owned paths above. Do not overwrite
-   LarpCode branding, the `larpcode` provider, Auto JB, egress, or the wordmark/icons.
-3. Re-run package-local typechecks and tests (see `README.md`), plus the search gates for removed
-   LarpCode concepts.
+   Azure Code branding, the `larpcode` provider, Auto JB, egress, or the wordmark/icons.
+3. Re-run package-local typechecks and tests (see `packages/app/package.json` and
+   `packages/desktop/package.json`). Preserve original upstream credits and compatibility names.
 4. If `VERSION` or dependencies changed upstream, keep `VERSION` as the display source of truth and
    re-check `packages/script/src/index.ts`.
 5. Run `bun script/upstream-sync.ts record <merged-upstream-sha>` and commit the updated

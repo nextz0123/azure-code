@@ -35,6 +35,7 @@ if (built) await copyBuiltCliToResources(cli)
 
 if (!built) await downloadCliToResources(channel === "beta" ? "beta" : undefined)
 
-await $`bunx electron-vite build`
+// Resolve the pinned local dependency without requiring the optional bunx launcher or installing packages.
+await $`bun x --no-install electron-vite build`
 
 await verifyBundles(path.join(dir, "out"))

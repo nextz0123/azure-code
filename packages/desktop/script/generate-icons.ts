@@ -10,7 +10,7 @@
 //
 // The generated files are committed, so packaging never needs these devDependencies.
 
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { Icns, IcnsImage } from "@fiahfy/icns"
@@ -25,16 +25,19 @@ const desktopIconsDir = path.join(desktopDir, "icons")
 const faviconDir = path.join(repoDir, "packages/ui/src/assets/favicon")
 
 const channels = ["dev", "beta", "prod"] as const
-const background = "#071935"
+const background = "#0f0808"
 
 const source = await readFile(sourcePath, "utf8")
 
 // Variants derived from the same source SVG so every asset stays in lockstep.
-const fullBleed = source.replace(/<rect[^>]*\/>/, `<rect width="1024" height="1024" fill="${background}"/>`)
-const circular = source.replace(/<rect[^>]*\/>/, `<circle cx="512" cy="512" r="512" fill="${background}"/>`)
+const backgroundRect = /<rect id="background"[^>]*\/>/
+const markGroup = '<g id="mark">'
+if (!backgroundRect.test(source) || !source.includes(markGroup)) throw new Error("Azure icon source is missing its background or mark")
+const fullBleed = source.replace(backgroundRect, `<rect width="1024" height="1024" fill="${background}"/>`)
+const circular = source.replace(backgroundRect, `<circle cx="512" cy="512" r="512" fill="${background}"/>`)
 const foreground = source
-  .replace(/<rect[^>]*\/>\s*/, "")
-  .replace('<g id="slime">', '<g id="slime" transform="translate(512 512) scale(0.68) translate(-512 -512)">')
+  .replace(backgroundRect, "")
+  .replace(markGroup, '<g id="mark" transform="translate(512 512) scale(0.68) translate(-512 -512)">')
 
 const roundedPng = await sharp(Buffer.from(source), { density: 384 }).resize(1024, 1024).png().toBuffer()
 const fullBleedPng = await sharp(Buffer.from(fullBleed), { density: 384 }).resize(1024, 1024).png().toBuffer()
@@ -215,5 +218,10 @@ await emit(
     2,
   )}\n`,
 )
+
+const publicDir = path.join(repoDir, "packages/app/public")
+for (const name of ["favicon.svg", "favicon-v3.svg", "favicon.ico", "favicon-v3.ico", "favicon-96x96.png", "favicon-96x96-v3.png", "apple-touch-icon.png", "apple-touch-icon-v3.png", "web-app-manifest-192x192.png", "web-app-manifest-512x512.png", "site.webmanifest"]) {
+  await copyFile(path.join(faviconDir, name), path.join(publicDir, name))
+}
 
 console.log(`Generated Azure Code icons from ${path.relative(repoDir, sourcePath)}`)

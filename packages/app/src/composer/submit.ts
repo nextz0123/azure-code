@@ -456,8 +456,19 @@ function afterHold(draft: CapturedDraft, cleared: Prompt): ClearedComposer {
 }
 
 function clearClientCommand(input: ComposerSubmitInput, prompt: Prompt) {
-  input.adapter.state.set([{ type: "text", content: "", start: 0, end: 0 }, ...prompt.filter(isAttachment)], 0)
-  input.adapter.state.mode.set("normal")
+  const target = input.adapter.state
+  const current = target.current()
+
+  // Model selection may have awaited the server while the editor stayed editable. Clear only the
+  // command text we captured, and keep the latest attachments, including any removed while waiting.
+  if (
+    target.mode.current() !== "normal" ||
+    JSON.stringify(current.filter((part) => !isAttachment(part))) !==
+      JSON.stringify(prompt.filter((part) => !isAttachment(part)))
+  )
+    return
+
+  target.set([{ type: "text", content: "", start: 0, end: 0 }, ...current.filter(isAttachment)], 0)
   input.closePopover()
 }
 

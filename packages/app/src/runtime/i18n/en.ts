@@ -584,7 +584,7 @@ export const dict = {
   "error.page.action.updateTo": "Update to {{version}}",
   "error.page.circular": "[Circular]",
   "error.page.report.prefix":
-    "If this looks like an LarpCode-specific issue, report it on Discord. Otherwise send it upstream to the LarpCode team",
+    "Azure Code is based on LarpCode. For inherited issues, consult the upstream LarpCode community",
   "error.page.report.discord": "on Discord",
   "error.page.version": "Version: {{version}}",
 
@@ -629,6 +629,9 @@ export const dict = {
   "notification.session.error.fallbackDescription": "An error occurred",
 
   "home.title": "Home",
+  "home.wordmarkGame.show": "Wordmark game",
+  "home.wordmarkGame.hide": "Back to logo",
+  "home.wordmarkGame.interact": "Interact with the wordmark mascot or start the game",
   "home.projects": "Projects",
   "home.projects.all": "All projects",
   "home.project.add": "Add project",

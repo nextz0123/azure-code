@@ -1,5 +1,6 @@
 import { Show, type Component, type JSX } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
+import { providerDisplayName } from "./provider-label"
 
 type InputKey = "text" | "image" | "audio" | "video" | "pdf"
 
@@ -9,6 +10,7 @@ type ModelInfo = {
   id: string
   name: string
   provider: {
+    id?: string
     name: string
   }
   capabilities?: {
@@ -38,6 +40,9 @@ export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; free?
 ) => {
   const language = useLanguage()
 
+  const displayProvider = (model: ModelInfo) =>
+    providerDisplayName(model.provider, language.t("dialog.provider.larpcode.name"))
+
   const sourceName = (model: ModelInfo) => {
     const value = `${model.id} ${model.name}`.toLowerCase()
 
@@ -51,7 +56,7 @@ export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; free?
 
     if (/llama|meta/.test(value)) return language.t("model.provider.meta")
 
-    return model.provider.name
+    return displayProvider(model)
   }
 
   const inputLabel = (value: string) => {
@@ -125,7 +130,7 @@ export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; free?
     return (
       <div class="flex w-[180px] flex-col gap-2">
         <ModelTooltipRow name={language.t("model.tooltip.model")} value={name()} />
-        <ModelTooltipRow name={language.t("model.tooltip.provider")} value={props.model.provider.name} />
+        <ModelTooltipRow name={language.t("model.tooltip.provider")} value={displayProvider(props.model)} />
         <Show when={inputs()}>
           {(value) => <ModelTooltipRow name={language.t("model.tooltip.inputs")} value={value()} />}
         </Show>

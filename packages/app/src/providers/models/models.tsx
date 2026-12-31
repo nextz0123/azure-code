@@ -2,6 +2,7 @@ import { type Accessor, createMemo } from "solid-js"
 import { createSimpleContext } from "@opencode/ui/context"
 import { useProviders } from "@/providers/catalog/providers"
 import { useGlobal } from "@/runtime/server/runtime"
+import { isFreeModel, latestModels } from "./visibility"
 
 type ModelKey = { providerID: string; modelID: string }
 
@@ -16,22 +17,7 @@ function modelKey(model: ModelKey) {
   return `${model.providerID}:${model.modelID}`
 }
 
-export const isFreeModel = (model: { provider: { id: string }; cost?: { input: number } }) =>
-  (model.provider.id === "opencode" || model.provider.id === "larpcode") && (!model.cost || model.cost.input === 0)
-
-// The newest release of each family per provider. A free model shares its family and release date with its paid twin,
-// so the two are grouped apart. A tie keeps the first model listed.
-export function latestModels<T extends { id: string; provider: { id: string }; family?: string; release_date: string }>(
-  models: T[],
-) {
-  return [...Map.groupBy(models, (x) => x.provider.id).values()].flatMap((provider) =>
-    [...Map.groupBy(provider, (x) => `${x.family}:${isFreeModel(x)}`).values()].map((group) => {
-      const first = group.reduce((best, x) => (x.release_date > best.release_date ? x : best))
-
-      return { modelID: first.id, providerID: first.provider.id }
-    }),
-  )
-}
+export { isFreeModel, latestModels } from "./visibility"
 
 export function uniqueModels(models: ModelKey[]) {
   const seen = new Set<string>()

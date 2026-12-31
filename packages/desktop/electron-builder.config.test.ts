@@ -52,7 +52,7 @@ test.each(channels)("channel identity for $channel", ({ channel, productName, ap
   const config = load(channel)
   expect(config.appId).toBe(appId)
   expect(config.productName).toBe(productName)
-  // Only the fork may supply release metadata to packaged builds.
+  // Azure Code's own repository supplies release metadata to packaged builds.
   expect(config.publish).toEqual({
     provider: "generic",
     url: "https://github.com/nextz0123/azure-code/releases/latest/download/",
@@ -133,7 +133,7 @@ test.each(channels)("macOS bundle for $channel", ({ channel }) => {
 
 test("shared packaging defaults", async () => {
   const config = load("dev")
-  // Packaging runs in secretless build jobs; the release workflow signs and notarizes afterwards.
+  // Packaging runs without signing credentials; the checked-in release workflow does not sign or notarize.
   expect(config.mac?.sign).toBeUndefined()
   expect(config.mac?.notarize).toBeUndefined()
   expect(config.win?.signtoolOptions).toBeUndefined()
@@ -144,6 +144,8 @@ test("shared packaging defaults", async () => {
   expect(await Bun.file(include).exists()).toBe(true)
   expect(config.files).toContain("!resources/opencode-cli*")
   expect(load("dev", "darwin-arm64").extraResources).toEqual([
+    { from: "../../LICENSE", to: "LICENSE" },
+    { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
     { from: "resources/", to: "", filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"] },
     { from: "../../installer/deps", to: "deps", filter: ["warp/**", "tor/**", "impersonate/**"] },
   ])
@@ -151,14 +153,20 @@ test("shared packaging defaults", async () => {
     macBundledBinaries(path.join(import.meta.dirname, "../../installer/deps"), "darwin-arm64"),
   )
   expect(load("dev", "linux-x64").extraResources).toEqual([
+    { from: "../../LICENSE", to: "LICENSE" },
+    { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
     { from: "resources/", to: "", filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"] },
     { from: "../../installer/deps", to: "deps", filter: ["warp/**", "tor/**", "impersonate/**"] },
   ])
   expect(load("dev", "windows-x64").extraResources).toEqual([
+    { from: "../../LICENSE", to: "LICENSE" },
+    { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
     { from: "resources/", to: "", filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"] },
     { from: "../../installer/deps", to: "deps", filter: ["warp/**", "tor/**", "impersonate/**"] },
   ])
   expect(load("dev", "windows-arm64").extraResources).toEqual([
+    { from: "../../LICENSE", to: "LICENSE" },
+    { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
     { from: "resources/", to: "", filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"] },
   ])
 })

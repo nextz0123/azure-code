@@ -62,7 +62,8 @@ export function configureApplication() {
   if (testRoot) {
     app.setPath("sessionData", path.join(testRoot, "session"))
 
-    if (testOnboarding) app.setPath("documents", path.join(testRoot, "documents"))
+    // Every isolated test profile needs its own Documents path, even outside the onboarding harness.
+    app.setPath("documents", path.join(testRoot, "documents"))
   } else {
     // Keep the CLI sidecar's config, data, cache and service registration under
     // LarpCode's userData. Without this an installed OpenCode shares

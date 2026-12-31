@@ -974,6 +974,11 @@ body {
   outline-offset: 1px;
 }
 
+:root[data-larp-theme="azure-coral"] [data-component="composer"]:focus-within {
+  outline-offset: -1px;
+  box-shadow: var(--larp-shadow), 0 0 20px color-mix(in srgb, var(--kit-accent) 15%, transparent);
+}
+
 [data-component="session-composer-dock"] {
   padding-bottom: max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }

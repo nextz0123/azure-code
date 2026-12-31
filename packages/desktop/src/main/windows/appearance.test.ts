@@ -56,7 +56,7 @@ beforeEach(() => {
 
 describe("desktop window background", () => {
   test("boots opaque with the default dark or light kit base", () => {
-    expect(storedBackgroundColor()).toBe("#101214")
+    expect(storedBackgroundColor()).toBe("#0f0808")
     theme.dark = false
     expect(storedBackgroundColor()).toBe("#f8f7f3")
   })
@@ -69,7 +69,7 @@ describe("desktop window background", () => {
     for (const legacy of ["#00000000", "transparent", 42, null]) {
       stored.set(BACKGROUND_COLOR_KEY, legacy)
       expect(savedBackgroundColor()).toBeUndefined()
-      expect(storedBackgroundColor()).toBe("#101214")
+      expect(storedBackgroundColor()).toBe("#0f0808")
     }
   })
 

@@ -56,14 +56,17 @@ export function pickerMode(mode: "directory" | "file", base?: string) {
 export function pickerFileSearchQuery(root: string, input: string, home: string) {
   const value = input
     .replace(/\\/g, "/")
-    .replace(/^~(?=\/|$)/, home)
+    .replace(/^~(?=\/|$)/, home.replace(/\\/g, "/"))
     .replace(/\/+$/, "")
 
   const base = root.replace(/\\/g, "/").replace(/\/+$/, "")
+  const insensitive = /^[A-Za-z]:(?:\/|$)/.test(base) || base.startsWith("//")
+  const comparableBase = insensitive ? base.toLowerCase() : base
+  const comparableValue = insensitive ? value.toLowerCase() : value
 
-  if (value === base) return ""
+  if (comparableValue === comparableBase) return ""
 
-  if (value.startsWith(base + "/")) return value.slice(base.length + 1)
+  if (comparableValue.startsWith(comparableBase + "/")) return value.slice(base.length + 1)
 
   return value
 }
@@ -215,6 +218,8 @@ export function createPriorityTaskQueue<T>(concurrency: number) {
 
 export function nextSuggestionIndex(current: number, delta: -1 | 1, count: number) {
   if (count === 0) return -1
+
+  if (current < 0) return delta === -1 ? count - 1 : 0
 
   return (current + delta + count) % count
 }

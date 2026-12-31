@@ -614,21 +614,23 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement }; sideba
                   </button>
                 </Show>
                 <LarpcodeTitlebarBrand />
-                <div class="larpcode-titlebar-center" data-slot="larpcode-titlebar-center" aria-hidden="true">
-                  <Show when={currentTab()}>
-                    <Show when={currentProject()}>
-                      {(project) => (
-                        <span class="larpcode-titlebar-breadcrumb">
-                          <bdi dir="auto">{displayName(project())}</bdi>
-                          <span class="larpcode-titlebar-breadcrumb-sep">/</span>
-                        </span>
-                      )}
+                <Show when={!mobile() && (props.verticalTabs || props.sidebarTabs)}>
+                  <div class="larpcode-titlebar-center" data-slot="larpcode-titlebar-center" aria-hidden="true">
+                    <Show when={currentTab()}>
+                      <Show when={currentProject()}>
+                        {(project) => (
+                          <span class="larpcode-titlebar-breadcrumb">
+                            <bdi dir="auto">{displayName(project())}</bdi>
+                            <span class="larpcode-titlebar-breadcrumb-sep">/</span>
+                          </span>
+                        )}
+                      </Show>
+                      <span class="larpcode-titlebar-title" dir="auto">
+                        {currentTitle()}
+                      </span>
                     </Show>
-                    <span class="larpcode-titlebar-title" dir="auto">
-                      {currentTitle()}
-                    </span>
-                  </Show>
-                </div>
+                  </div>
+                </Show>
                 <Show when={windows() || linux()}>
                   <WindowsAppMenu command={command} platform={platform} />
                 </Show>

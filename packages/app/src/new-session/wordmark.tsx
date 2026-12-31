@@ -1,8 +1,9 @@
 import { Logo } from "@opencode/ui/logo"
 import { LETTERS } from "@opencode/ui/wordmark/letters"
 import { prefersReducedMotion } from "@opencode/ui/motion"
-import { type Accessor, createEffect, For, onCleanup, onMount, Show } from "solid-js"
+import { type Accessor, createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js"
 import { PinSound } from "./pin-sound"
+import { AzureHomeBrand } from "./brand"
 import {
   LODGER_POP,
   selectWordmarkAnimating,
@@ -49,6 +50,10 @@ const HOME = LODGER_GEOMETRY.home
 const SLIP = 60
 
 const HOLE_MAGNET = 24
+
+// Keep the mascot discoverable even before the pointer enters its counter.
+const RESTING_EYES = 0.28
+const peekEyes = (near: number) => RESTING_EYES + near * 0.42
 
 const GRAB: WordmarkEvent = { type: "grab" }
 
@@ -101,7 +106,7 @@ type Parts = {
   flat: HTMLDivElement
   notch: SVGRectElement
   letters: SVGGElement[]
-  grip: HTMLDivElement
+  grip: HTMLButtonElement
   neck: SVGLineElement
   pin: SVGGElement
   critter: SVGGElement
@@ -121,17 +126,35 @@ export function NewSessionWordmark(props: {
   /** Dropping the lodger on the composer starts Brick Breaker. */
   play?: boolean
   sound?: () => boolean
+  brand?: { showGame: string; hideGame: string; interact: string }
 }) {
   // Read once: the lodger stays mounted after handing over to the pin board, and can be dragged back into the hole.
   const lodger = selectWordmarkLodger(props.state())
   let box!: HTMLDivElement
+  const [classic, setClassic] = createSignal(!props.brand)
+
+  const toggleBrand = () => {
+    if (classic()) props.onEvent({ type: "brand.reset" })
+    setClassic(!classic())
+  }
 
   return (
     <div
       data-component="new-session-wordmark"
-      aria-hidden="true"
-      class="pointer-events-none mx-auto w-full max-w-[720px] text-v2-background-bg-inverse"
+      class="pointer-events-none relative mx-auto w-full max-w-[720px] text-v2-background-bg-inverse"
     >
+      <Show when={props.brand}>
+        {(labels) => (
+          <button
+            type="button"
+            data-slot="wordmark-game-toggle"
+            aria-pressed={classic()}
+            onClick={toggleBrand}
+          >
+            {classic() ? labels().hideGame : labels().showGame}
+          </button>
+        )}
+      </Show>
       <div
         ref={(el) => {
           box = el
@@ -140,14 +163,17 @@ export function NewSessionWordmark(props: {
         data-slot="wordmark-box"
         class="relative mx-auto aspect-[234/42] w-4/5"
       >
-        <Show when={lodger}>
-          <WordmarkLodger
-            box={box}
-            sound={props.sound ?? (() => false)}
-            state={props.state}
-            onEvent={props.onEvent}
-            play={!!props.play}
-          />
+        <Show when={classic()} fallback={<AzureHomeBrand />}>
+          <Show when={lodger}>
+            <WordmarkLodger
+              box={box}
+              sound={props.sound ?? (() => false)}
+              state={props.state}
+              onEvent={props.onEvent}
+              play={!!props.play}
+              interactLabel={props.brand?.interact}
+            />
+          </Show>
         </Show>
       </div>
     </div>
@@ -165,12 +191,13 @@ function WordmarkLodger(props: {
   state: Accessor<WordmarkState>
   onEvent: (event: WordmarkEvent) => void
   play: boolean
+  interactLabel?: string
 }) {
   let stage!: HTMLDivElement
   let svg!: SVGSVGElement
   let flat!: HTMLDivElement
   let notch!: SVGRectElement
-  let grip!: HTMLDivElement
+  let grip!: HTMLButtonElement
   let neck!: SVGLineElement
   let pin!: SVGGElement
   let critter!: SVGGElement
@@ -195,7 +222,7 @@ function WordmarkLodger(props: {
 
   return (
     <div ref={stage} class="absolute">
-      <div ref={flat} data-slot="wordmark-flat" class="absolute inset-0">
+      <div ref={flat} data-slot="wordmark-flat" class="absolute inset-0" aria-hidden="true">
         <svg viewBox="0 0 234 42" fill="none" class="block size-full overflow-visible">
           <For each={LETTERS}>
             {(item, i) => (
@@ -224,6 +251,7 @@ function WordmarkLodger(props: {
       <svg
         ref={svg}
         data-slot="wordmark-lodger"
+        aria-hidden="true"
         viewBox="0 0 234 42"
         class="absolute inset-0 size-full overflow-visible"
       >
@@ -252,8 +280,11 @@ function WordmarkLodger(props: {
           </g>
         </g>
       </svg>
-      <div
+      <button
+        type="button"
         ref={grip}
+        aria-label={props.interactLabel ?? "Interact with the wordmark mascot"}
+        title={props.interactLabel ?? "Interact with the wordmark mascot"}
         data-slot="wordmark-lodger-grip"
         class="pointer-events-auto absolute cursor-grab touch-none active:cursor-grabbing"
       />
@@ -268,15 +299,22 @@ function mountLodger(
   onEvent: (event: WordmarkEvent) => void,
   play: boolean,
 ) {
-  const still = prefersReducedMotion()
-
-  // Built once, so frames and pointer moves dispatch without allocating.
+  // These transitions dispatch only at a threshold, not on every frame. Read the current motion setting so a
+  // preference change does not require remounting the wordmark before its next interaction.
   const events = {
-    slip: { type: "drag.slip", reducedMotion: still },
-    hole: { type: "carry.frame", inHole: true, over: false, reducedMotion: still },
-    over: { type: "carry.frame", inHole: false, over: true, reducedMotion: still },
-    off: { type: "carry.frame", inHole: false, over: false, reducedMotion: still },
-  } as const
+    get slip() {
+      return { type: "drag.slip", reducedMotion: prefersReducedMotion() } as const
+    },
+    get hole() {
+      return { type: "carry.frame", inHole: true, over: false, reducedMotion: prefersReducedMotion() } as const
+    },
+    get over() {
+      return { type: "carry.frame", inHole: false, over: true, reducedMotion: prefersReducedMotion() } as const
+    },
+    get off() {
+      return { type: "carry.frame", inHole: false, over: false, reducedMotion: prefersReducedMotion() } as const
+    },
+  }
 
   const poses: LetterPose[] = LETTERS.map(() => ({ x: 0, y: 0, sx: 1, sy: 1, opacity: 1 }))
 
@@ -293,7 +331,7 @@ function mountLodger(
     crouch: 0,
     body: 0,
     neck: 0,
-    eyes: 0,
+    eyes: RESTING_EYES,
     near: 0,
     lookX: 0,
     lookY: 0,
@@ -330,6 +368,7 @@ function mountLodger(
 
   // Last written DOM values, so frames and pointer moves only touch what changed.
   const written = new Map<string, string>()
+  let focusAfterReveal = false
 
   const put = (key: string, write: (value: string) => void, value: string) => {
     if (written.get(key) === value) return
@@ -362,7 +401,13 @@ function mountLodger(
         selectWordmarkDropOver(s) ? "1" : "0",
       )
 
-    if (s.status === "idle") scheduleBlink()
+    if (s.status === "idle") {
+      scheduleBlink()
+      if (focusAfterReveal) {
+        focusAfterReveal = false
+        if (document.activeElement === document.body || document.activeElement === parts.grip) parts.grip.focus()
+      }
+    }
   }
 
   const measure = () => {
@@ -534,7 +579,7 @@ function mountLodger(
       pinOpacity: 0,
       ball: 0,
       stretch: 0,
-      eyes: c.near * 0.55,
+      eyes: peekEyes(c.near),
     })
     look()
   }
@@ -587,7 +632,7 @@ function mountLodger(
     c.pinOpacity = t < 1.35 ? 1 : 0
 
     poses.forEach((p, i) => {
-      const start = (7 - i) * 0.08
+      const start = (poses.length - 1 - i) * 0.08
       const u = seg(t, start, start + 0.28)
       p.opacity = 1 - u
       p.x = 0
@@ -780,8 +825,8 @@ function mountLodger(
     { at: 1.14, run: () => blinkOnce() },
   ]
 
-  // Reverse sequence: the lodger hops into the "O" counter, grabs the corner pin, and reels all 800 pins
-  // from left ("L") back into the "O" before tucking itself back inside.
+  // Reverse sequence: the lodger hops into the "O" counter, grabs the corner pin, and reels the pins
+  // from left ("A") back into the "O" before tucking itself back inside.
   const pack = (t: number, cue: number) => {
     const reached = runCues(packCues, cue, t)
 
@@ -794,7 +839,7 @@ function mountLodger(
     }
 
     poses.forEach((p, i) => {
-      const start = 0.32 + (i / 7) * 0.48
+      const start = 0.32 + (i / Math.max(1, poses.length - 1)) * 0.48
       const u = seg(t, start, start + 0.32)
       p.opacity = u
       p.x = 0
@@ -878,7 +923,7 @@ function mountLodger(
   }
 
   const look = () => {
-    if (!pointer.inside) {
+    if (!pointer.inside || (state().status === "hidden" && !c.near)) {
       c.lookX = 0
       c.lookY = 0
 
@@ -913,22 +958,22 @@ function mountLodger(
   }
 
   const blinkOnce = () => {
-    if (still) return
+    if (prefersReducedMotion()) return
     parts.blink.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0.1)" }, { transform: "scaleY(1)" }], {
       duration: 160,
       easing: "ease-in-out",
     })
   }
 
-  // Blinks are only scheduled while the eyes are showing, so the hidden lodger holds no timers.
+  // While tucked into the counter, blink only near the pointer, not for the faint resting peek.
   const visible = () => {
     const status = state().status
 
-    return status === "idle" || (status === "hidden" && c.eyes > 0.1)
+    return status === "idle" || (status === "hidden" && c.near > 0.18)
   }
 
   const scheduleBlink = () => {
-    if (timers.blink || still || !visible()) return
+    if (timers.blink || prefersReducedMotion() || !visible()) return
     timers.blink = window.setTimeout(
       () => {
         timers.blink = 0
@@ -1031,18 +1076,14 @@ function mountLodger(
 
     if (!selectWordmarkCanInteract(s)) return
 
-    if (s.status === "hidden") {
-      const eyes = c.near * 0.55
-
-      if (eyes === c.eyes) return
-      c.eyes = eyes
-    }
+    const eyes = c.eyes
+    if (s.status === "hidden") c.eyes = peekEyes(c.near)
 
     const gazeX = c.lookX
     const gazeY = c.lookY
     look()
 
-    if (s.status === "idle" && gazeX === c.lookX && gazeY === c.lookY) return
+    if (eyes === c.eyes && gazeX === c.lookX && gazeY === c.lookY) return
     scheduleBlink()
     wake()
   }
@@ -1056,7 +1097,7 @@ function mountLodger(
 
     if (!selectWordmarkCanInteract(s)) return
 
-    if (s.status === "hidden") c.eyes = 0
+    if (s.status === "hidden") c.eyes = RESTING_EYES
     look()
     wake()
   }
@@ -1089,6 +1130,51 @@ function mountLodger(
     wake()
   }
 
+  // A native button also supports Enter/Space and assistive-technology activation. The pointer path keeps its drag
+  // and drop behavior; a keyboard activation reveals the board and then starts the same game from the composer.
+  const onActivate = (event: MouseEvent) => {
+    if (event.detail !== 0) return
+    const s = state()
+    if (s.status !== "hidden" && s.status !== "idle") return
+    send(GRAB)
+    if (s.status === "hidden") {
+      focusAfterReveal = true
+      return pop(send(events.slip))
+    }
+
+    const form = panel.querySelector<HTMLElement>('[data-slot="new-session-composer"] [data-component="composer"]')
+    if (!play || !s.board || !form || prefersReducedMotion()) return startPack(send(events.hole))
+
+    measure()
+    const r = form.getBoundingClientRect()
+    Object.assign(c, {
+      x: (r.left + r.width / 2 - rect.left) / rect.scale,
+      y: (r.top + r.height / 2 - rect.top) / rect.scale + 5,
+      ball: 0.85,
+      rot: 0,
+      crouch: 0,
+      wide: 1,
+      squint: 1,
+    })
+    send(events.over)
+    send({ type: "release", distance: LODGER_POP + 1, nearHole: false, ball, reducedMotion: false })
+    render()
+  }
+
+  const onCancel = () => {
+    const s = state()
+    if (s.status !== "drag" && s.status !== "carry") return
+
+    const next = send({ type: "cancel", reducedMotion: prefersReducedMotion() })
+    if (next.status === "hidden") restHidden()
+    if (next.status === "idle") return settleIdle()
+    if (next.status === "snap") Object.assign(c, { vx: 0, vy: 0 })
+    if (next.status === "return")
+      Object.assign(c, { fromX: c.x, fromY: c.y, t0: performance.now() / 1000, dur: 0.34, arc: 10 })
+    render()
+    wake()
+  }
+
   const onRelease = () => {
     const s = state()
 
@@ -1096,7 +1182,7 @@ function mountLodger(
     const distance = Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY)
 
     if (s.status === "drag") {
-      const next = send({ type: "release", distance, nearHole: false, ball, reducedMotion: still })
+      const next = send({ type: "release", distance, nearHole: false, ball, reducedMotion: prefersReducedMotion() })
 
       if (next.status === "show" || next.status === "idle") return pop(next)
       Object.assign(c, { vx: 0, vy: 0 })
@@ -1117,7 +1203,7 @@ function mountLodger(
 
     // Brick Breaker mounts during the dispatch and places the ball from this rect.
     measure()
-    const next = send({ type: "release", distance, nearHole, ball, reducedMotion: still })
+    const next = send({ type: "release", distance, nearHole, ball, reducedMotion: prefersReducedMotion() })
 
     if (next.status === "idle") return settleIdle()
 
@@ -1148,8 +1234,10 @@ function mountLodger(
   panel.addEventListener("pointerleave", onLeave)
   parts.grip.addEventListener("pointerdown", onGrab)
   parts.grip.addEventListener("pointerup", onRelease)
-  parts.grip.addEventListener("pointercancel", onRelease)
-  parts.grip.addEventListener("lostpointercapture", onRelease)
+  parts.grip.addEventListener("click", onActivate)
+  parts.grip.addEventListener("pointercancel", onCancel)
+  parts.grip.addEventListener("lostpointercapture", onCancel)
+  window.addEventListener("blur", onCancel)
   render()
 
   return {
@@ -1163,8 +1251,12 @@ function mountLodger(
       panel.removeEventListener("pointerleave", onLeave)
       parts.grip.removeEventListener("pointerdown", onGrab)
       parts.grip.removeEventListener("pointerup", onRelease)
-      parts.grip.removeEventListener("pointercancel", onRelease)
-      parts.grip.removeEventListener("lostpointercapture", onRelease)
+      parts.grip.removeEventListener("click", onActivate)
+      parts.grip.removeEventListener("pointercancel", onCancel)
+      parts.grip.removeEventListener("lostpointercapture", onCancel)
+      window.removeEventListener("blur", onCancel)
+      parts.box.parentElement?.removeAttribute("data-lifted")
+      drop.el?.removeAttribute("data-lodger-over")
     },
   }
 }

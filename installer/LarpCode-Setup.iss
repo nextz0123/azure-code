@@ -8,15 +8,15 @@
 ; usque are launched on demand by the sidecar and stop with the app; the app's
 ; Network settings own egress selection and rotation.
 ;
-; Build with:  "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" LarpCode-Setup.iss
+; Build from the repository root with: bun run script/stage-installer.ts
 ; Output:      dist\AzureCode-Setup.exe
 
 #define AppName       "Azure Code"
-; AppVersion: injected by the release workflow via ISCC `/DAppVersion=1.1.0`
-; so Add/Remove Programs and the file VersionInfo match the GitHub release tag
-; (`v1.1.0`). The fallback covers local builds that never set it.
+; AppVersion: stage-installer.ts reads VERSION and passes it via /DAppVersion,
+; so Add/Remove Programs and VersionInfo match the release display version.
+; Fail on a missing version rather than package an obsolete hard-coded fallback.
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #error AppVersion is required. Run bun run script/stage-installer.ts from the repository root.
 #endif
 #define AppPublisher  "nextz0123"
 #define AppURL        "https://github.com/nextz0123/azure-code"
@@ -135,6 +135,7 @@ Source: "deps\warp\LICENSE.usque"; DestDir: "{app}\deps\warp"; Flags: ignorevers
 Source: "deps\impersonate\curl-impersonate.exe"; DestDir: "{app}\deps\impersonate"; Flags: ignoreversion
 Source: "deps\impersonate\LICENSE"; DestDir: "{app}\deps\impersonate"; Flags: ignoreversion
 Source: "deps\tor\tor.exe"; DestDir: "{app}\deps\tor"; Flags: ignoreversion
+Source: "deps\tor\licenses\*"; DestDir: "{app}\deps\tor\licenses"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "deps\tor\geoip"; DestDir: "{app}\deps\tor"; Flags: ignoreversion
 Source: "deps\tor\lyrebird.exe"; DestDir: "{app}\deps\tor"; Flags: ignoreversion
 Source: "deps\tor\conjure-client.exe"; DestDir: "{app}\deps\tor"; Flags: ignoreversion

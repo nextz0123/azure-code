@@ -1,11 +1,11 @@
-import { createEffect, createMemo, For, onCleanup, onMount, Show, type JSX } from "solid-js"
+import { createEffect, createMemo, For, on, onCleanup, onMount, Show, type JSX } from "solid-js"
 import { createStore, produce } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
 import { Popover } from "@kobalte/core/popover"
 import { Icon } from "@opencode/ui/icon"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Menu } from "@opencode/ui/menu"
-import { Mark } from "@opencode/ui/logo"
+import { AzureBrandMark } from "@/new-session/brand"
 import { Loader } from "@opencode/ui/loader"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
@@ -234,7 +234,7 @@ export function LarpcodeTitlebarBrand() {
   return (
     <div class="larpcode-titlebar-brand" data-slot="larpcode-titlebar-brand">
       <span class="larpcode-brand-mark" aria-hidden="true">
-        <Mark class="h-4 w-auto" />
+        <AzureBrandMark class="h-4 w-auto" />
       </span>
       <span class="larpcode-brand-name">{language.t("shell.brand")}</span>
       <LarpcodeEgressIndicator />
@@ -244,7 +244,11 @@ export function LarpcodeTitlebarBrand() {
 
 export type LarpcodeSidebarItem = "new" | "sessions" | "providers" | "settings"
 
-export function LarpcodeSidebarNav(props: { collapsed?: boolean; items?: readonly LarpcodeSidebarItem[] }) {
+export function LarpcodeSidebarNav(props: {
+  collapsed?: boolean
+  items?: readonly LarpcodeSidebarItem[]
+  onNavigate?: () => void
+}) {
   const language = useLanguage()
   const command = useCommand()
   const layout = useLayout()
@@ -275,7 +279,10 @@ export function LarpcodeSidebarNav(props: { collapsed?: boolean; items?: readonl
       aria-label={label}
       aria-current={active(kind) ? "page" : undefined}
       title={props.collapsed ? label : undefined}
-      onClick={action}
+      onClick={() => {
+        props.onNavigate?.()
+        action()
+      }}
     >
       <Icon name={icon} class="shrink-0" />
       <Show when={!props.collapsed}>
@@ -368,6 +375,7 @@ export function LarpcodeSidebar(props: {
   collapsed?: boolean
   children?: JSX.Element
   tabsRef?: (element: HTMLElement) => void
+  onNavigate?: () => void
 }) {
   const language = useLanguage()
   const settings = useSettings()
@@ -426,7 +434,7 @@ export function LarpcodeSidebar(props: {
           onClick={() => setLarpcodeSidebarOpen(settings, compact(), !larpcodeSidebarOpen(settings, compact()))}
         />
       </div>
-      <LarpcodeSidebarNav collapsed={props.collapsed} />
+      <LarpcodeSidebarNav collapsed={props.collapsed} onNavigate={props.onNavigate} />
       <div class="larpcode-sidebar-tabs" ref={props.tabsRef}>
         {props.children}
       </div>
@@ -438,9 +446,18 @@ export function LarpcodeSidebar(props: {
 export function LarpcodeSidebarDrawer() {
   const language = useLanguage()
   const settings = useSettings()
+  const layout = useLayout()
   const compact = createMediaQuery("(max-width: 899px)")
   const open = () => compact() && larpcodeSidebarState.compactOpen
+  const close = () => setLarpcodeSidebarOpen(settings, true, false)
   let drawer: HTMLDivElement | undefined
+
+  // Dismissing an overlay must not change the persisted desktop sidebar preference.
+  createEffect(() => {
+    if (!compact()) close()
+  })
+  // Navigation from the footer or keyboard also has to release the modal overlay.
+  createEffect(on(layout.route, close, { defer: true }))
 
   createEffect(() => {
     if (!open()) return
@@ -455,7 +472,7 @@ export function LarpcodeSidebarDrawer() {
         class="larpcode-sidebar-backdrop"
         data-slot="larpcode-sidebar-backdrop"
         aria-hidden="true"
-        onClick={() => setLarpcodeSidebarOpen(settings, true, false)}
+        onClick={close}
       />
       <div
         ref={drawer}
@@ -465,7 +482,7 @@ export function LarpcodeSidebarDrawer() {
         aria-modal="true"
         aria-label={language.t("shell.sidebar.label")}
       >
-        <LarpcodeSidebar />
+        <LarpcodeSidebar onNavigate={close} />
       </div>
     </Show>
   )

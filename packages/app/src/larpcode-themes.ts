@@ -7,9 +7,17 @@ export type ThemeKit = {
   accent: string
 }
 
-// Six curated kits. IDs are stable; legacy palette preferences are mapped
+// Seven curated kits. IDs are stable; legacy palette preferences are mapped
 // through LEGACY_THEME_MAP so an existing localStorage value keeps working.
 export const KITS: readonly ThemeKit[] = [
+  {
+    id: "azure-coral",
+    label: "Azure Coral",
+    family: "dark",
+    tagline: "Deep black, coral accents",
+    bg: "oklch(0.145 0.012 25)",
+    accent: "oklch(0.74 0.16 25)",
+  },
   {
     id: "graphite",
     label: "Graphite",
@@ -60,7 +68,7 @@ export const KITS: readonly ThemeKit[] = [
   },
 ]
 
-export const DEFAULT_THEME = "graphite"
+export const DEFAULT_THEME = "azure-coral"
 
 /** Hex window background for the resolved kit; Electron only accepts hex/rgb/hsl, not OKLCH. */
 export function desktopBackground(id: string | null | undefined, family: "dark" | "light" = "dark"): string {
@@ -120,6 +128,14 @@ export const KIT_SEEDS: Readonly<
     { bg: `#${string}`; accent: `#${string}`; text: `#${string}`; success: `#${string}`; warning: `#${string}`; error: `#${string}` }
   >
 > = {
+  "azure-coral": {
+    bg: "#0f0808",
+    accent: "#ff7e76",
+    text: "#eceff2",
+    success: "#73c385",
+    warning: "#e1b75c",
+    error: "#f97770",
+  },
   graphite: {
     bg: "#101214",
     accent: "#a9b9ca",
@@ -193,7 +209,7 @@ export const LEGACY_THEME_MAP: Readonly<Record<string, string>> = {
   lagoon: "mist",
 }
 
-/** Resolve a stored theme ID, including a legacy palette ID, to one of the six kits. */
+/** Resolve a stored theme ID, including a legacy palette ID, to one of the curated kits. */
 export function themeKit(id: string | null | undefined) {
   const resolved = id && KITS.some((kit) => kit.id === id) ? id : id ? LEGACY_THEME_MAP[id] : undefined
   return KITS.find((kit) => kit.id === resolved) ?? KITS[0]!

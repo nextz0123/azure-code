@@ -50,10 +50,11 @@ export const LARPCODE_COPY = {
   "user.appearance.tagline.lavender": "Gentle, not grey",
   "user.appearance.tagline.sand": "Sunlit terracotta",
 
+  "dialog.provider.larpcode.name": "Kilo via LarpCode",
   "dialog.provider.larpcode.note": "No account needed",
   "dialog.provider.larpcode.details": "Details",
   "dialog.provider.larpcode.badge": "NO KEY",
-  "dialog.provider.larpcode.sublabel": "LarpCode · no key",
+  "dialog.provider.larpcode.sublabel": "Kilo via LarpCode · no key",
   "dialog.provider.larpcode.privacy":
     "Prompts may be logged by Kilo and used to improve their services. Not suitable for production or sensitive data work.",
   "dialog.provider.larpcode.tagline": "Free with no account",
@@ -90,8 +91,8 @@ export const LARPCODE_COPY = {
     "Auto JB is on but skipped for this free model (adds about {{tokens}} tokens on the shared pool). Click to turn off.",
   "user.autoJb.overhead": "≈ {{tokens}} tokens per request",
 
-  "home.providerTipFree": "Start free with LarpCode",
-  "home.larpcodeCard.title": "Start free with LarpCode",
+  "home.providerTipFree": "Start free with Kilo via LarpCode",
+  "home.larpcodeCard.title": "Start free with Kilo via LarpCode",
   "home.larpcodeCard.description": "No account needed",
   "home.larpcodeCard.privacy":
     "Prompts may be logged by Kilo and used to improve their services. Not suitable for production or sensitive data work.",
@@ -106,7 +107,7 @@ export const LARPCODE_COPY = {
     "Prompts may be logged by Kilo and used to improve their services. Not suitable for production or sensitive data work.",
   "settings.providers.larpcode.details": "Kilo auto-model details",
   "settings.providers.larpcode.use": "Use this model",
-  "settings.providers.larpcode.unavailableHint": "The LarpCode provider is disabled in your configuration.",
+  "settings.providers.larpcode.unavailableHint": "The LarpCode integration for Kilo is disabled in your configuration.",
 
   "settings.tab.network": "Network",
   "settings.autoJb.title": "Auto JB",
@@ -397,6 +398,8 @@ export const LARPCODE_COPY = {
   "settings.network.diagnostics.copyError": "Couldn't copy the debug report: {{error}}",
   "settings.network.diagnostics.clipboardUnavailable": "clipboard is not available in this window",
 
+  "user.theme.azure-coral.label": "Azure Coral",
+  "user.theme.azure-coral.tagline": "Deep black, coral accents",
   "user.theme.graphite.label": "Graphite",
   "user.theme.graphite.tagline": "Neutral, made for focus",
   "user.theme.slate.label": "Slate",

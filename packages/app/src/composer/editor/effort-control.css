@@ -1,0 +1,233 @@
+.composer-effort-trigger {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.composer-effort-glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 14px;
+  height: 14px;
+  color: var(--v2-icon-icon-accent);
+  pointer-events: none;
+}
+
+.composer-effort-glyph > span {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.composer-effort-glyph > span:nth-child(1) { height: 5px; }
+.composer-effort-glyph > span:nth-child(2) { height: 8px; }
+.composer-effort-glyph > span:nth-child(3) { height: 12px; }
+
+.composer-effort-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) .composer-effort-glyph {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+[data-component="composer-effort-popover"] {
+  z-index: 50;
+  position: relative;
+  width: min(280px, calc(100vw - 24px));
+  max-width: var(--kb-popper-content-available-width, 280px);
+  padding: 12px;
+  border: 1px solid var(--v2-border-border-base);
+  border-radius: 10px;
+  background-color: var(--v2-background-bg-layer-02);
+  color: var(--v2-text-text-base);
+  box-shadow: var(--v2-elevation-floating);
+}
+
+[data-component="composer-effort-popover"][data-expanded] {
+  animation: composer-effort-reveal 150ms ease-out both;
+}
+
+[data-slot="effort-heading"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+[data-slot="effort-value"] {
+  color: var(--v2-text-text-accent);
+  font-weight: 530;
+  text-transform: capitalize;
+}
+
+[data-slot="effort-endpoints"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 10px;
+  color: var(--v2-text-text-muted);
+  font-size: 11px;
+}
+
+[data-slot="effort-scale"] {
+  position: relative;
+  margin-inline: 8px;
+  margin-block: 2px 6px;
+  height: 30px;
+}
+
+[data-slot="effort-track"] {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 8px;
+  height: 14px;
+  border-radius: 5px;
+  background: var(--v2-background-bg-layer-04);
+  pointer-events: none;
+}
+
+[data-slot="effort-track"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  width: var(--effort-progress);
+  height: 100%;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle, color-mix(in oklch, var(--v2-background-bg-accent) 70%, transparent) 1px, transparent 1.4px)
+      0 0 / 6px 6px,
+    color-mix(in oklch, var(--v2-background-bg-accent) 26%, transparent);
+  box-shadow: 0 0 9px color-mix(in oklch, var(--v2-background-bg-accent) 24%, transparent);
+}
+
+[data-slot="effort-track"] > span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--v2-text-text-muted);
+}
+
+[data-slot="effort-track"] > span:dir(rtl) { transform: translate(50%, -50%); }
+[data-slot="effort-track"] > span[data-selected] { background: var(--v2-text-text-accent); }
+
+[data-action="composer-effort-slider"] {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: calc(100% + 16px);
+  height: 30px;
+  margin: 0;
+  margin-inline: -8px;
+  accent-color: var(--v2-background-bg-accent);
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+[data-action="composer-effort-slider"]::-webkit-slider-runnable-track { height: 14px; background: transparent; }
+[data-action="composer-effort-slider"]::-moz-range-track { height: 14px; background: transparent; }
+
+[data-action="composer-effort-slider"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 20px;
+  margin-top: -3px;
+  border: 1px solid var(--v2-background-bg-accent);
+  border-radius: 6px;
+  background: var(--v2-text-text-base);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--v2-background-bg-accent) 50%, transparent);
+}
+
+[data-action="composer-effort-slider"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 20px;
+  border: 1px solid var(--v2-background-bg-accent);
+  border-radius: 6px;
+  background: var(--v2-text-text-base);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--v2-background-bg-accent) 50%, transparent);
+}
+
+[data-action="composer-effort-slider"]:focus-visible {
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: 2px;
+}
+
+[data-slot="effort-steps"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-slot="effort-default-description"] {
+  margin-block: 10px 8px;
+  color: var(--v2-text-text-muted);
+  font-size: 11px;
+}
+
+[data-slot="effort-default"] {
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--v2-border-border-base);
+}
+
+:is([data-slot="effort-steps"], [data-slot="effort-default"]) > button {
+  text-transform: capitalize;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+:is([data-slot="effort-steps"], [data-slot="effort-default"]) > button[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--v2-background-bg-accent) 15%, transparent);
+  color: var(--v2-text-text-base);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--v2-background-bg-accent) 55%, transparent);
+}
+
+/* The few points of light are decorative, contained, and only animate when the popover opens. */
+[data-slot="effort-heading"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 9px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  color: var(--v2-background-bg-accent);
+  background: currentColor;
+  box-shadow: -7px 5px 1px currentColor, -15px 1px currentColor;
+  opacity: 0;
+  pointer-events: none;
+  animation: composer-effort-sparks 440ms ease-out;
+}
+
+@keyframes composer-effort-reveal {
+  from { opacity: 0; translate: 0 3px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes composer-effort-sparks {
+  0% { opacity: 0; transform: translateY(3px); }
+  40% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-2px); }
+}
+
+/* Match the app-wide motion setting, which can explicitly override the OS preference. */
+:root[data-motion="reduce"] :is(.composer-effort-trigger, [data-slot="effort-steps"] > button, [data-slot="effort-default"] > button) {
+  transition: none;
+}
+
+:root[data-motion="reduce"] [data-component="composer-effort-popover"][data-expanded],
+:root[data-motion="reduce"] [data-slot="effort-heading"]::before {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.composer-effort-trigger, [data-slot="effort-steps"] > button, [data-slot="effort-default"] > button) {
+    transition: none;
+  }
+  :root:not([data-motion="full"]) [data-component="composer-effort-popover"][data-expanded],
+  :root:not([data-motion="full"]) [data-slot="effort-heading"]::before {
+    animation: none;
+  }
+}

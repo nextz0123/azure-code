@@ -16,7 +16,9 @@ beforeEach(() => {
 
 describe("theme preload", () => {
   test.each([
-    { stored: undefined, theme: "graphite", family: "dark", background: "#101214" },
+    { stored: undefined, theme: "azure-coral", family: "dark", background: "#0f0808" },
+    { stored: "larpcode-azure-coral", theme: "azure-coral", family: "dark", background: "#0f0808" },
+    { stored: "graphite", theme: "graphite", family: "dark", background: "#101214" },
     { stored: "larpcode-slate", theme: "slate", family: "dark", background: "#0d151c" },
     { stored: "espresso", theme: "espresso", family: "dark", background: "#19120d" },
     { stored: "paper", theme: "paper", family: "light", background: "#f8f7f3" },
@@ -27,7 +29,7 @@ describe("theme preload", () => {
     { stored: "sakura", theme: "porcelain", family: "light", background: "#fbf8f3" },
     { stored: "cloud", theme: "mist", family: "light", background: "#f2f8fc" },
     { stored: "clear", theme: "graphite", family: "dark", background: "#101214" },
-    { stored: "tokyonight", theme: "graphite", family: "dark", background: "#101214" },
+    { stored: "tokyonight", theme: "azure-coral", family: "dark", background: "#0f0808" },
   ])("paints $stored as $theme in $family", ({ stored, theme, family, background }) => {
     if (stored) localStorage.setItem("larpcode:theme", stored)
     run()
@@ -47,7 +49,7 @@ describe("theme preload", () => {
     localStorage.setItem("opencode-theme-id", "nightowl")
     run()
 
-    expect(document.documentElement.dataset.theme).toBe("larpcode-graphite")
-    expect(localStorage.getItem("larpcode:theme")).toBe("graphite")
+    expect(document.documentElement.dataset.theme).toBe("larpcode-azure-coral")
+    expect(localStorage.getItem("larpcode:theme")).toBe("azure-coral")
   })
 })

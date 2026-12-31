@@ -10,7 +10,7 @@ import { getStore } from "../storage/store"
 // Match the renderer's 44px titlebar and the native Windows overlay.
 export const titlebarHeight = 44
 
-const DEFAULT_DARK_BACKGROUND = "#101214"
+const DEFAULT_DARK_BACKGROUND = "#0f0808"
 const DEFAULT_LIGHT_BACKGROUND = "#f8f7f3"
 
 export function tone() {

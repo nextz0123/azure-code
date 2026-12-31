@@ -1,4 +1,5 @@
 import { describe, expect, jest, test } from "bun:test"
+import { unwrap } from "solid-js/store"
 import type { ModelSelection } from "@/providers/models/selection"
 import type { SessionMessageHandoff } from "@/session/handoff"
 import { Skill } from "@opencode/schema/skill"
@@ -376,7 +377,7 @@ describe("Composer submission", () => {
     expect(await pending).toBe(false)
     expect(errors).toHaveLength(1)
     expect(state.current()).toEqual([{ type: "text", content: "Keep this draft", start: 0, end: 15 }])
-    expect(state.context.items()).toMatchObject([
+    expect(unwrap(state.context.items())).toMatchObject([
       { key: "quote:c=selected", text: "Selected passage", comment: "Latest comment" },
     ])
     expect(calls.filter((call) => call === "send")).toHaveLength(2)
@@ -616,6 +617,80 @@ describe("Composer submission", () => {
     expect(history).toEqual([])
     expect(state.current()).toEqual([{ type: "text", content: "", start: 0, end: 0 }, image])
     expect(state.context.items()).toHaveLength(1)
+  })
+
+  test("preserves text and attachments edited while a client command waits for model selection", async () => {
+    const state = createMemoryComposerState({ prompt: "/btw question" }).capture()
+    const modelStarted = Promise.withResolvers<void>()
+    const modelCommitted = Promise.withResolvers<void>()
+    const run = jest.fn()
+    const target = session({
+      calls: [],
+      switchModel: () => {
+        modelStarted.resolve()
+        return modelCommitted.promise
+      },
+    })
+    const command = submitInput(active(state, target), undefined, "normal", undefined, [], () => run)
+    const submitting = command.submit(new Event("submit"))
+    await modelStarted.promise
+
+    const following: Prompt = [
+      { type: "text", content: "Follow-up", start: 0, end: 9 },
+      {
+        type: "image",
+        id: "new-image",
+        filename: "new.png",
+        mime: "image/png",
+        blob: { id: "new", url: "blob:new" },
+      },
+    ]
+    state.set(following, 9)
+    modelCommitted.resolve()
+    await submitting
+
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(state.current()).toEqual(following)
+    expect(state.cursor()).toBe(9)
+  })
+
+  test("clears unchanged client command text without restoring attachments removed while waiting", async () => {
+    const state = createMemoryComposerState().capture()
+    const commandText = { type: "text" as const, content: "/btw question", start: 0, end: 13 }
+    const removed = {
+      type: "image" as const,
+      id: "old-image",
+      filename: "old.png",
+      mime: "image/png",
+      blob: { id: "old", url: "blob:old" },
+    }
+    const added = {
+      type: "image" as const,
+      id: "new-image",
+      filename: "new.png",
+      mime: "image/png",
+      blob: { id: "new", url: "blob:new" },
+    }
+    state.set([commandText, removed], 13)
+    const modelStarted = Promise.withResolvers<void>()
+    const modelCommitted = Promise.withResolvers<void>()
+    const target = session({
+      calls: [],
+      switchModel: () => {
+        modelStarted.resolve()
+        return modelCommitted.promise
+      },
+    })
+    const command = submitInput(active(state, target), undefined, "normal", undefined, [], () => () => undefined)
+    const submitting = command.submit(new Event("submit"))
+    await modelStarted.promise
+
+    state.set([commandText, added], 13)
+    modelCommitted.resolve()
+    await submitting
+
+    expect(state.current()).toEqual([{ type: "text", content: "", start: 0, end: 0 }, added])
+    expect(state.cursor()).toBe(0)
   })
 
   test.each([
@@ -927,7 +1002,7 @@ describe("Composer submission", () => {
     expect(statuses).toEqual(["running", "idle", "running", "idle"])
     expect(state.current()).toEqual(prompt)
     // In the order it was sent, so the resend's request matches the first.
-    expect(state.context.items()).toMatchObject([
+    expect(unwrap(state.context.items())).toMatchObject([
       { type: "file", path: "notes.md", description: "the failing version" },
       note,
     ])
@@ -967,8 +1042,8 @@ describe("Composer submission", () => {
     ).submit(new Event("submit"))
     await failed.promise
 
-    expect(promoted.current()).toMatchObject([{ type: "text", content: "first prompt" }])
-    expect(promoted.context.items()).toMatchObject([{ type: "file", path: "src/app.ts", comment: "Keep this comment" }])
+    expect(unwrap(promoted.current())).toMatchObject([{ type: "text", content: "first prompt" }])
+    expect(unwrap(promoted.context.items())).toMatchObject([{ type: "file", path: "src/app.ts", comment: "Keep this comment" }])
     expect(promoted.mode.current()).toBe("shell")
   })
 
@@ -1009,7 +1084,7 @@ describe("Composer submission", () => {
     await failed.promise
 
     expect(text(promoted)).toBe("first prompt\n\nfollow-up")
-    expect(promoted.context.items()).toMatchObject([{ key, type: "quote", text: "quoted passage" }])
+    expect(unwrap(promoted.context.items())).toMatchObject([{ key, type: "quote", text: "quoted passage" }])
     expect(promoted.quoteSource.state.sources[key]).toEqual(source)
     // A recovered follow-up changes the payload, so it is not a retry of the failed admission.
     expect(promoted.retry.current()).toBeUndefined()

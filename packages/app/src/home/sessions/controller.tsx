@@ -737,11 +737,11 @@ export function createHomeSessionsController(home: HomeController) {
         const target = serverContext(props.server)
 
         if (!target) return dispatch({ type: "delete.failed", attempt: effect.attempt, cause: undefined })
-        const rows = homeRowTops()
+        const rows = prefersReducedMotion() ? undefined : homeRowTops()
         // The data layer hides the session at once, keeps it hidden after session.deleted, and shows it again if the
         // request fails, so the cached index drops it only once the server has.
         const request = Promise.try(() => target.ctx.data.session.remove(effect.sessionID))
-        animateHomeRowsUp(rows)
+        if (rows) animateHomeRowsUp(rows)
         void request
           .finally(() => void queryClient.invalidateQueries({ queryKey: ["home-sessions", target.conn], exact: true }))
           .then(
@@ -957,7 +957,7 @@ function homeRowTops() {
 
 // FLIP: rows below a removed row jump up in layout; play the difference back as a short transform.
 function animateHomeRowsUp(tops: Map<string | undefined, number>) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (prefersReducedMotion()) return
 
   document.querySelectorAll<HTMLElement>(HOME_ROW_SELECTOR).forEach((row) => {
     const before = tops.get(row.dataset.sessionId)

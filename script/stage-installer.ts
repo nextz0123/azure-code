@@ -7,8 +7,9 @@
 //   installer/app/electron/electron.exe
 //   installer/app/desktop-pkg/{package.json,out,resources,node_modules}
 //   installer/app/shortcuts/{LarpCode.vbs,larpcode.cmd}
+//   installer/app/{LICENSE,THIRD_PARTY_NOTICES.md}
 //   installer/deps/warp/{wireproxy.exe,wgcf.exe,usque.exe,LICENSE.wireproxy,LICENSE.wgcf,LICENSE.usque}
-//   installer/deps/tor/{tor.exe,geoip,geoip6,lyrebird.exe,conjure-client.exe,pt_config.json}
+//   installer/deps/tor/{tor.exe,geoip,geoip6,lyrebird.exe,conjure-client.exe,pt_config.json,licenses/}
 //   installer/deps/impersonate/{curl-impersonate.exe,LICENSE}
 //   installer/deps/electron/electron.exe (or a node_modules fallback)
 //
@@ -60,11 +61,18 @@ const deps: Array<[string, string]> = [
   ["installer/deps/tor/geoip", "geoip"],
   ["installer/deps/tor/lyrebird.exe", "lyrebird.exe"],
   ["installer/deps/tor/conjure-client.exe", "conjure-client.exe"],
+  ...["tor.txt", "libevent.txt", "openssl.txt", "lyrebird.txt", "conjure.txt", "zlib.txt"].map(
+    (name): [string, string] => [`installer/deps/tor/licenses/${name}`, `Tor license: ${name}`],
+  ),
   ["installer/deps/impersonate/curl-impersonate.exe", "curl-impersonate.exe"],
   ["installer/deps/impersonate/LICENSE", "curl-impersonate LICENSE"],
 ]
 const missing = []
-for (const [file, label] of deps) if (!(await exists(file))) missing.push(`${label} (${file})`)
+for (const [file, label] of deps) {
+  if (!(await exists(file)) || (file.startsWith("installer/deps/tor/licenses/") && (await stat(file)).size === 0)) {
+    missing.push(`${label} (${file})`)
+  }
+}
 if (missing.length > 0) {
   throw new Error(
     [
@@ -88,6 +96,11 @@ if (problems.length > 0) {
 
 await rm(stage, { recursive: true, force: true })
 await mkdir(pkgDir, { recursive: true })
+
+// The Inno installer copies this entire tree. Include the original copyright
+// and third-party notices alongside the installed app, not only in source ZIPs.
+await cp("LICENSE", path.join(stage, "LICENSE"))
+await cp("THIRD_PARTY_NOTICES.md", path.join(stage, "THIRD_PARTY_NOTICES.md"))
 
 await cp("packages/desktop/out", path.join(pkgDir, "out"), { recursive: true })
 await cp("packages/desktop/resources", path.join(pkgDir, "resources"), { recursive: true })
@@ -163,7 +176,7 @@ await cp(electronDir, path.join(stage, "electron"), { recursive: true })
 
 await cp("shortcuts", path.join(stage, "shortcuts"), { recursive: true })
 
-console.log(`staged LarpCode ${version} into installer/app`)
+console.log(`staged Azure Code ${version} into installer/app`)
 
 if (process.env.LARPCODE_SKIP_ISCC === "1") process.exit(0)
 

@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import { createDesktopNotify } from "./notifications"
 
 const originalNotification = globalThis.Notification
+const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window")
+const rendererURL = "http://localhost:3000/"
 
 const created: FakeNotification[] = []
 
@@ -44,7 +46,16 @@ class FakeNotification extends EventTarget implements Notification {
   }
 }
 
+beforeEach(() => {
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { location: { href: rendererURL } },
+  })
+})
+
 afterEach(() => {
+  if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow)
+  else Reflect.deleteProperty(globalThis, "window")
   created.length = 0
   events.length = 0
   globalThis.Notification = originalNotification
@@ -70,6 +81,7 @@ describe("desktop notifications", () => {
 
     const notification = created[0]
     expect(notification).toBeDefined()
+    expect(notification?.icon).toBe(new URL("favicon-96x96-v3.png", rendererURL).href)
 
     notification?.onclick?.call(notification, new Event("click"))
 

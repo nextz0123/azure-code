@@ -1,0 +1,94 @@
+/* The companion perches just above the shared composer in new and existing sessions. */
+[data-component="composer-mascot"] {
+  position: absolute;
+  inset-block-start: -34px;
+  inset-inline-end: clamp(24px, 15%, 126px);
+  width: 52px;
+  height: 36px;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+}
+
+[data-component="composer-mascot"] [data-slot="mascot-glow"] {
+  position: absolute;
+  inset: 12px -18px -9px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #f6385940, #e227491a 38%, transparent 73%);
+  opacity: .8;
+}
+
+[data-component="composer-mascot"] [data-slot="mascot-body"] {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: center bottom;
+  animation: azure-mascot-breathe 4.8s ease-in-out infinite;
+}
+
+[data-component="composer-mascot"] [data-slot="mascot-eyes"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: azure-mascot-blink 7s ease-in-out infinite;
+}
+
+[data-component="composer-mascot"] [data-slot="mascot-sparks"] {
+  position: absolute;
+  inset: 4px 0 2px;
+}
+
+[data-component="composer-mascot"] [data-slot="mascot-sparks"] i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ffb09d;
+  opacity: 0;
+  animation: azure-mascot-spark 4.8s ease-in-out infinite;
+}
+
+[data-component="composer-mascot"] [data-slot="mascot-sparks"] i:nth-child(1) { inset: 50% auto auto 7%; }
+[data-component="composer-mascot"] [data-slot="mascot-sparks"] i:nth-child(2) { inset: 32% 8% auto auto; animation-delay: 1.6s; }
+[data-component="composer-mascot"] [data-slot="mascot-sparks"] i:nth-child(3) { inset: 13% 17% auto auto; animation-delay: 3.2s; }
+
+[data-component="composer-mascot"][data-working="true"] [data-slot="mascot-body"] {
+  animation-duration: 2.8s;
+}
+
+@keyframes azure-mascot-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(.98, 1.025); }
+}
+
+@keyframes azure-mascot-blink {
+  0%, 36%, 40%, 76%, 80%, 100% { transform: scaleY(1); }
+  38%, 78% { transform: scaleY(.16); }
+}
+
+@keyframes azure-mascot-spark {
+  0%, 68%, 100% { opacity: 0; transform: translateY(2px); }
+  17% { opacity: .55; }
+  48% { opacity: 0; transform: translateY(-8px); }
+}
+
+/* The motion setting overrides the system preference, exactly as the app's motion helpers do. */
+:root[data-motion="reduce"] [data-component="composer-mascot"] * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-component="composer-mascot"] * {
+    animation: none;
+  }
+}
+
+@media (max-width: 500px) {
+  [data-component="composer-mascot"] {
+    inset-block-start: -27px;
+    width: 42px;
+    height: 29px;
+  }
+}

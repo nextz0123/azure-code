@@ -141,6 +141,18 @@ if (!lyrebird) throw new Error(`lyrebird${ptSuffix} not found in the Tor Expert 
 if (!conjure) throw new Error(`conjure-client${ptSuffix} not found in the Tor Expert Bundle`)
 await rm("installer/deps/tor", { recursive: true, force: true })
 await mkdir("installer/deps/tor", { recursive: true })
+// Copy the original notices from the same verified expert bundle, including
+// the aggregated notices for the two pluggable transports. Do not substitute
+// a generic license or silently package an incomplete docs directory.
+const torDocs = path.join(path.dirname(path.dirname(torBinary)), "docs")
+const requiredTorNotices = ["tor.txt", "libevent.txt", "openssl.txt", "lyrebird.txt", "conjure.txt", ...(isWindows ? ["zlib.txt"] : [])]
+const docEntries = await readdir(torDocs, { withFileTypes: true })
+for (const name of requiredTorNotices) {
+  if (!docEntries.some((entry) => entry.name === name && entry.isFile()) || (await stat(path.join(torDocs, name))).size === 0) {
+    throw new Error(`Tor Expert Bundle is missing required license notice: ${name}`)
+  }
+}
+await cp(torDocs, "installer/deps/tor/licenses", { recursive: true })
 if (isWindows) {
   await cp(torBinary, "installer/deps/tor/tor.exe")
   if (geoip) await cp(geoip, "installer/deps/tor/geoip")
