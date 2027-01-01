@@ -12,6 +12,8 @@ O Azure Code permite abrir projetos locais, conversar sobre o código e acompanh
 
 O tema **Azure Pixel** combina fundo preto, títulos pixelados e detalhes em verde-menta. No menu de temas da barra superior, você pode voltar ao **Azure Coral** ou escolher outra paleta. A fonte dos títulos não altera as fontes do editor nem do terminal.
 
+O mascote **Rimuru** acompanha o campo de mensagem. Ele descansa quando o campo perde o foco, sorri quando você escreve e muda de expressão durante a resposta. As animações respeitam a preferência de movimento reduzido.
+
 No Windows x64, abra `AzureCode-Setup.exe` para escolher a pasta e o atalho. Por padrão, o assistente instala o aplicativo só para o usuário atual. A opção `/ALLUSERS` abre o instalador avançado do Inno Setup. Os modos `/SILENT` e `/VERYSILENT` continuam disponíveis para automação.
 
 ## Executar em desenvolvimento

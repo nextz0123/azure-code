@@ -1,94 +1,121 @@
-/* The companion perches just above the shared composer in new and existing sessions. */
-[data-component="composer-mascot"] {
-  position: absolute;
-  inset-block-start: -34px;
-  inset-inline-end: clamp(24px, 15%, 126px);
-  width: 52px;
-  height: 36px;
+/* No pointer targets or animation timers. Focus and the real submit state drive the expression. */
+[data-pet="rimuru"] {
+  display: block;
   pointer-events: none;
   user-select: none;
   isolation: isolate;
-}
-
-[data-component="composer-mascot"] [data-slot="mascot-glow"] {
-  position: absolute;
-  inset: 12px -18px -9px;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, #f6385940, #e227491a 38%, transparent 73%);
-  opacity: .8;
-}
-
-[data-component="composer-mascot"] [data-slot="mascot-body"] {
-  display: block;
+  aspect-ratio: 160 / 116;
+  flex: none;
   position: relative;
+  width: 108px;
+}
+
+[data-component="composer-mascot"] {
+  position: absolute;
+  inset-block-end: calc(100% - 3px);
+  inset-inline-end: clamp(12px, 8%, 100px);
+  width: clamp(47px, 5vw, 72px);
+}
+
+[data-pet="rimuru"] [data-slot="mascot-body"] {
+  position: relative;
+  display: block;
   width: 100%;
-  height: 100%;
   overflow: visible;
-  transform-origin: center bottom;
-  animation: azure-mascot-breathe 4.8s ease-in-out infinite;
+  transform-origin: 50% 93%;
+  filter: drop-shadow(0 2px 2px #07172566);
 }
 
-[data-component="composer-mascot"] [data-slot="mascot-eyes"] {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: azure-mascot-blink 7s ease-in-out infinite;
-}
-
-[data-component="composer-mascot"] [data-slot="mascot-sparks"] {
+[data-pet="rimuru"] [data-slot="mascot-glow"] {
   position: absolute;
-  inset: 4px 0 2px;
-}
-
-[data-component="composer-mascot"] [data-slot="mascot-sparks"] i {
-  position: absolute;
-  width: 2px;
-  height: 2px;
+  inset: 30% -22% -15%;
   border-radius: 50%;
-  background: #ffb09d;
+  background: radial-gradient(ellipse, #5fcfff45, #5ebbff14 45%, transparent 72%);
+}
+
+[data-pet="rimuru"] [data-face]:not([data-face="happy"]),
+[data-pet="rimuru"][data-working] [data-face="happy"],
+:not(:focus-within):not(:hover) > [data-component="composer-mascot"]:not([data-working]) [data-face="happy"] {
+  display: none;
+}
+
+[data-pet="rimuru"][data-working] [data-face="focused"],
+:not(:focus-within):not(:hover) > [data-component="composer-mascot"]:not([data-working]) [data-face="resting"] {
+  display: inline;
+}
+
+[data-pet="rimuru"] [data-slot="mascot-sparks"] i {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  background: #d3f4ff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   opacity: 0;
-  animation: azure-mascot-spark 4.8s ease-in-out infinite;
+}
+[data-pet="rimuru"] i:nth-child(1) {
+  inset: 57% auto auto -6%;
+}
+[data-pet="rimuru"] i:nth-child(2) {
+  inset: 32% -6% auto auto;
+  --delay: -1.7s;
+}
+[data-pet="rimuru"] i:nth-child(3) {
+  inset: 11% 10% auto auto;
+  --delay: -3.4s;
 }
 
-[data-component="composer-mascot"] [data-slot="mascot-sparks"] i:nth-child(1) { inset: 50% auto auto 7%; }
-[data-component="composer-mascot"] [data-slot="mascot-sparks"] i:nth-child(2) { inset: 32% 8% auto auto; animation-delay: 1.6s; }
-[data-component="composer-mascot"] [data-slot="mascot-sparks"] i:nth-child(3) { inset: 13% 17% auto auto; animation-delay: 3.2s; }
-
-[data-component="composer-mascot"][data-working="true"] [data-slot="mascot-body"] {
-  animation-duration: 2.8s;
-}
-
-@keyframes azure-mascot-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2px) scale(.98, 1.025); }
-}
-
-@keyframes azure-mascot-blink {
-  0%, 36%, 40%, 76%, 80%, 100% { transform: scaleY(1); }
-  38%, 78% { transform: scaleY(.16); }
-}
-
-@keyframes azure-mascot-spark {
-  0%, 68%, 100% { opacity: 0; transform: translateY(2px); }
-  17% { opacity: .55; }
-  48% { opacity: 0; transform: translateY(-8px); }
-}
-
-/* The motion setting overrides the system preference, exactly as the app's motion helpers do. */
-:root[data-motion="reduce"] [data-component="composer-mascot"] * {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) [data-component="composer-mascot"] * {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) [data-pet="rimuru"] {
+    [data-slot="mascot-body"] {
+      animation: rimuru-rest 4.2s ease-in-out infinite;
+    }
+    &[data-working] [data-slot="mascot-body"] {
+      animation: rimuru-hop 1.65s ease-in-out infinite;
+    }
+    [data-slot="mascot-sparks"] i {
+      animation: rimuru-spark 5.2s var(--delay, 0s) ease-out infinite;
+    }
   }
 }
 
-@media (max-width: 500px) {
-  [data-component="composer-mascot"] {
-    inset-block-start: -27px;
-    width: 42px;
-    height: 29px;
+@keyframes rimuru-rest {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  52% {
+    transform: scale(1.035, 0.942);
+  }
+}
+
+@keyframes rimuru-hop {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  9%,
+  45% {
+    transform: scale(1.08, 0.86);
+  }
+  26% {
+    transform: translateY(-12%) scale(0.94, 1.06);
+  }
+}
+
+@keyframes rimuru-spark {
+  0%,
+  38%,
+  100% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.5);
+  }
+  14% {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+  32% {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.4);
   }
 }

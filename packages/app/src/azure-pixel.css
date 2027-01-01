@@ -117,9 +117,6 @@
     font: 400 clamp(22px, 3cqw, 30px) / 1.25 var(--azure-display);
     letter-spacing: -0.06em;
   }
-  [data-slot="home-empty-logo"] svg {
-    width: 78px;
-  }
   [data-slot="home-empty-start"] {
     display: block;
     margin-top: 12px;
@@ -263,9 +260,6 @@
     color: #050506;
     border-radius: 99px;
   }
-  [data-component="composer-mascot"] {
-    filter: grayscale(1) brightness(1.38);
-  }
   [data-slot="session-location-bar"] {
     background: var(--kit-bg-subtle);
   }
@@ -280,7 +274,7 @@
     [data-component="new-session-wordmark"]:has([data-slot="azure-home-brand"])::after {
       animation: azure-orbit 6s linear infinite;
     }
-    :is([data-slot="azure-home-brand"], [data-slot="home-empty-logo"]) svg {
+    [data-slot="azure-home-brand"] svg {
       animation: azure-lift 4.2s steps(6) infinite;
     }
   }

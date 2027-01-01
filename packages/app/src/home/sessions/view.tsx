@@ -12,7 +12,7 @@ import { Menu } from "@opencode/ui/menu"
 import { MenuScroll } from "@opencode/ui/menu-scroll"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
-import { AzureBrandMark } from "@/new-session/brand"
+import { Rimuru } from "@/composer/mascot"
 import { ServerConnection } from "@/runtime/server/registry"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import { showToast } from "@/shell/notifications/toast"
@@ -988,7 +988,7 @@ function HomeSessionsEmpty(props: { language: ReturnType<typeof useLanguage>; on
   return (
     <div data-slot="home-empty" class="flex min-h-full flex-col items-center gap-4 px-6 pt-[52px] text-center">
       <div data-slot="home-empty-logo" aria-hidden="true">
-        <AzureBrandMark />
+        <Rimuru />
         {props.language.t("shell.brand")}
       </div>
       <div

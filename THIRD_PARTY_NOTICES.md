@@ -122,6 +122,10 @@ suitable for production or sensitive data work.
   for `opencode.ai` requests. Distributed under the MIT License,
   Copyright (c) 2026 curl_cffi developers:
   <https://github.com/lexiforest/curl-impersonate>.
+- **Rimuru Tempest** is a character from *That Time I Got Reincarnated as a Slime*.
+  The decorative slime mascot is a vector adaptation of supplied reference images.
+  Rights in the character and the reference artwork remain with their respective
+  owners. The project is unaffiliated with the franchise.
 - **Silkscreen** is used for the Azure Pixel headings and the Windows wizard.
   Copyright 2001 The Silkscreen Project Authors. The unmodified regular face
   and its [SIL Open Font License 1.1](https://github.com/google/fonts/tree/main/ofl/silkscreen)
