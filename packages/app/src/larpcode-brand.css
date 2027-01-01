@@ -1,6 +1,6 @@
 /* LarpCode brand themes.
  *
- * Seven curated kits: azure-coral (default), graphite, slate, espresso, paper, porcelain, mist.
+ * Azure Pixel is the initial palette. Explicit kit selections persist across updates.
  * The runtime writes --kit-* variables on :root; these rules provide the same
  * fallback palette before JavaScript runs (and for the boot preload).
  * Every vendor token maps to a --kit-* token once, below.
@@ -9,8 +9,8 @@
 @layer theme {
   :root {
     color-scheme: dark;
-    --kit-bg-base: oklch(0.145 0.012 25);
-    --kit-accent: oklch(0.74 0.16 25);
+    --kit-bg-base: #000000;
+    --kit-accent: #8be7cd;
     --kit-toward: oklch(0.98 0.005 260);
     --kit-text: oklch(0.95 0.005 260);
     --kit-text-mix: 36%;

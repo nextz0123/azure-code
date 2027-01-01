@@ -12,6 +12,7 @@ import { Menu } from "@opencode/ui/menu"
 import { MenuScroll } from "@opencode/ui/menu-scroll"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
+import { AzureBrandMark } from "@/new-session/brand"
 import { ServerConnection } from "@/runtime/server/registry"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import { showToast } from "@/shell/notifications/toast"
@@ -222,6 +223,7 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
       aria-label={props.language.t("sidebar.project.recentSessions")}
     >
       <div
+        data-slot="home-search-bar"
         class="sticky top-0 z-30 shrink-0 bg-v2-background-bg-base pb-1 pt-6 md:pb-3 lg:pt-12"
         onWheel={props.onWheel}
       >
@@ -303,7 +305,7 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
             )}
           </Match>
           <Match when={props.listView.status === "ready" && props.groups.length === 0}>
-            <HomeSessionsEmpty language={props.language} />
+            <HomeSessionsEmpty language={props.language} onCreate={props.canCreateSession ? props.onCreateSession : undefined} />
           </Match>
           <Match when={props.listView.status === "ready"}>
             <div ref={props.onSetContent} class="flex flex-col pt-1 pr-3 pb-16 md:pt-3">
@@ -982,9 +984,13 @@ function HomeSessionProjectName(props: { name: string; search?: boolean }) {
   )
 }
 
-function HomeSessionsEmpty(props: { language: ReturnType<typeof useLanguage> }) {
+function HomeSessionsEmpty(props: { language: ReturnType<typeof useLanguage>; onCreate?: () => void }) {
   return (
-    <div class="flex min-h-full flex-col items-center gap-4 px-6 pt-[52px] text-center">
+    <div data-slot="home-empty" class="flex min-h-full flex-col items-center gap-4 px-6 pt-[52px] text-center">
+      <div data-slot="home-empty-logo" aria-hidden="true">
+        <AzureBrandMark />
+        {props.language.t("shell.brand")}
+      </div>
       <div
         class={`
           shrink-0 text-[13px] leading-text-compact tracking-[-0.04px]
@@ -1001,6 +1007,11 @@ function HomeSessionsEmpty(props: { language: ReturnType<typeof useLanguage> }) 
       >
         {props.language.t("home.sessions.empty.description")}
       </p>
+      <Show when={props.onCreate}>
+        <button data-slot="home-empty-start" type="button" onClick={props.onCreate}>
+          {props.language.t("command.session.new")}
+        </button>
+      </Show>
     </div>
   )
 }

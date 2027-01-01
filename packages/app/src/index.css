@@ -3,6 +3,19 @@
 @import "@opencode/ui/styles/tokens";
 @import "tw-animate-css";
 
+/* Display lettering only. Body, input, editor and terminal fonts stay user-controlled. */
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/assets/silkscreen/Silkscreen-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --azure-display: "Silkscreen", var(--font-family-mono);
+}
+
 /* Set on the timeline viewport and changed on every frame while the composer region grows. Neither inherits, so a change
    restyles the viewport alone instead of every row inside it. */
 @property --session-timeline-inset {

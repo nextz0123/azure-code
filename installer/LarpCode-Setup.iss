@@ -9,7 +9,7 @@
 ; Network settings own egress selection and rotation.
 ;
 ; Build from the repository root with: bun run script/stage-installer.ts
-; Output:      dist\AzureCode-Setup.exe
+; The build wraps dist\AzureCode-Inno.exe in the interactive AzureCode-Setup.exe.
 
 #define AppName       "Azure Code"
 ; AppVersion: stage-installer.ts reads VERSION and passes it via /DAppVersion,
@@ -53,11 +53,11 @@ DisableDirPage=yes
 DisableReadyPage=no
 ; Per-user by default: no UAC prompt, so endpoint security can't block
 ; elevation and the app installs entirely under the user's profile.
-; Admins can still choose an all-users install from the dialog.
+; Admins can still request an all-users install with /ALLUSERS.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=dist
-OutputBaseFilename=AzureCode-Setup
+OutputBaseFilename=AzureCode-Inno
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -200,7 +200,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\shortcuts\{#AppExeName}"; Wor
 ; overrides to an elevated install still launches the app under their own
 ; profile (%APPDATA%, %USERPROFILE%, HKCU) instead of the elevated token.
 Filename: "{app}\shortcuts\{#AppExeName}"; Description: "Launch {#AppName} now"; WorkingDir: "{app}"; Flags: postinstall nowait shellexec skipifsilent runasoriginaluser
-Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; Flags: nowait shellexec runasoriginaluser; Check: WizardSilent
+Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; Flags: nowait shellexec runasoriginaluser; Check: AutoLaunch
 
 [UninstallRun]
 ; No global taskkill here. The uninstaller's Restart Manager handles a running
@@ -208,14 +208,36 @@ Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; Flags: nowait sh
 ; taskkill /IM opencode-cli.exe also killed the upstream OpenCode sidecar.
 
 [Code]
+const CliPathSegment = '{app}\shortcuts';
+
+var
+  LastPercent: Integer;
+
+// Interactive installs launch from the wizard's Open button. An unattended
+// update still restores the original window just as it did before.
+function AutoLaunch: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:AZUREUI|0}') <> '1');
+end;
+
+procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+var
+  Percent: Integer;
+begin
+  if MaxProgress <= 0 then Exit;
+  Percent := Round((CurProgress / MaxProgress) * 100);
+  if Percent <> LastPercent then begin
+    Log('AzureProgress=' + IntToStr(Percent));
+    LastPercent := Percent;
+  end;
+end;
+
 // Per-user PATH. The CLI launcher lives in {app}\shortcuts, next to the
 // bundled opencode-cli.exe, so adding that one folder makes `larpcode` resolve
 // in cmd, PowerShell and Windows Terminal without touching an OpenCode install.
 // Inno has no built-in PATH helper, so read and rewrite HKCU\Environment\Path.
 // Matching is case-insensitive and exact-segment, which avoids adding the same
 // folder twice and avoids removing a longer path that merely starts the same.
-const CliPathSegment = '{app}\shortcuts';
-
 function NormalizePathSegment(Value: String): String;
 begin
   Result := Uppercase(RemoveBackslashUnlessRoot(Value));

@@ -7,9 +7,17 @@ export type ThemeKit = {
   accent: string
 }
 
-// Seven curated kits. IDs are stable; legacy palette preferences are mapped
+// IDs are stable; legacy palette preferences are mapped
 // through LEGACY_THEME_MAP so an existing localStorage value keeps working.
 export const KITS: readonly ThemeKit[] = [
+  {
+    id: "azure-pixel",
+    label: "Azure Pixel",
+    family: "dark",
+    tagline: "Black, white and mint",
+    bg: "#000000",
+    accent: "#8be7cd",
+  },
   {
     id: "azure-coral",
     label: "Azure Coral",
@@ -68,7 +76,7 @@ export const KITS: readonly ThemeKit[] = [
   },
 ]
 
-export const DEFAULT_THEME = "azure-coral"
+export const DEFAULT_THEME = "azure-pixel"
 
 /** Hex window background for the resolved kit; Electron only accepts hex/rgb/hsl, not OKLCH. */
 export function desktopBackground(id: string | null | undefined, family: "dark" | "light" = "dark"): string {
@@ -128,6 +136,14 @@ export const KIT_SEEDS: Readonly<
     { bg: `#${string}`; accent: `#${string}`; text: `#${string}`; success: `#${string}`; warning: `#${string}`; error: `#${string}` }
   >
 > = {
+  "azure-pixel": {
+    bg: "#000000",
+    accent: "#8be7cd",
+    text: "#f5f5f7",
+    success: "#86efac",
+    warning: "#ffd184",
+    error: "#f87171",
+  },
   "azure-coral": {
     bg: "#0f0808",
     accent: "#ff7e76",
@@ -245,5 +261,19 @@ export function palette(kit: ThemeKit): Record<string, string> {
     "radius-sm": "8px",
     "radius-md": "12px",
     "radius-lg": "16px",
+    ...(kit.id === "azure-pixel"
+      ? {
+          "bg-subtle": "#09090b",
+          "bg-layer-01": "#0d0d11",
+          "bg-layer-02": "#17171d",
+          "bg-layer-03": "#202028",
+          "text-base": "#f5f5f7",
+          "text-muted": "#b8b8c5",
+          "text-faint": "#9494a4",
+          "border-base": "#282830",
+          "border-strong": "#555562",
+          "on-accent": "#050506",
+        }
+      : {}),
   }
 }

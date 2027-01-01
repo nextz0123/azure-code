@@ -18,6 +18,7 @@
 // installer/deps before this runs (script/fetch-installer-deps.ts and
 // script/fetch-electron.ts).
 import { $ } from "bun"
+import { buildWizard } from "./windows-wizard"
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { installerDepsExpectations, verifyInstallerDeps } from "../packages/util/src/larpcode-installer-deps"
@@ -101,6 +102,7 @@ await mkdir(pkgDir, { recursive: true })
 // and third-party notices alongside the installed app, not only in source ZIPs.
 await cp("LICENSE", path.join(stage, "LICENSE"))
 await cp("THIRD_PARTY_NOTICES.md", path.join(stage, "THIRD_PARTY_NOTICES.md"))
+await cp("packages/app/public/assets/silkscreen/OFL.txt", path.join(stage, "Silkscreen-OFL.txt"))
 
 await cp("packages/desktop/out", path.join(pkgDir, "out"), { recursive: true })
 await cp("packages/desktop/resources", path.join(pkgDir, "resources"), { recursive: true })
@@ -191,4 +193,5 @@ const iscc = (await Promise.all(isccCandidates.map(async (file) => ((await exist
 if (!iscc) throw new Error("ISCC.exe not found; install Inno Setup 6 or set ISCC")
 
 await $`${iscc} /DAppVersion=${version} ${path.join("installer", "LarpCode-Setup.iss")}`
+await buildWizard(version)
 console.log(`installer written to installer/dist/AzureCode-Setup.exe`)

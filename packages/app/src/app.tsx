@@ -1,6 +1,7 @@
 import "@/index.css"
 import "@/larpcode-brand.css"
 import "@/larpcode-studio.css"
+import "@/azure-pixel.css"
 import { LarpcodeThemeProvider } from "@/larpcode-theme-provider"
 import { VoiceProvider } from "@/voice/context"
 import { VoiceOverlay } from "@/voice/composer"

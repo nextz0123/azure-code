@@ -398,6 +398,8 @@ export const LARPCODE_COPY = {
   "settings.network.diagnostics.copyError": "Couldn't copy the debug report: {{error}}",
   "settings.network.diagnostics.clipboardUnavailable": "clipboard is not available in this window",
 
+  "user.theme.azure-pixel.label": "Azure Pixel",
+  "user.theme.azure-pixel.tagline": "Black, white and mint",
   "user.theme.azure-coral.label": "Azure Coral",
   "user.theme.azure-coral.tagline": "Deep black, coral accents",
   "user.theme.graphite.label": "Graphite",

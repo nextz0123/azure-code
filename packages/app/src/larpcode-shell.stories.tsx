@@ -1,5 +1,7 @@
 import "@/larpcode-brand.css"
 import "@/larpcode-studio.css"
+import "@/azure-pixel.css"
+import { useLanguage } from "@/runtime/i18n/language"
 import "@/larpcode-egress-indicator.css"
 import "@/settings/settings.css"
 import "@/settings/general/larpcode-egress.css"
@@ -211,6 +213,7 @@ globalThis.fetch = Object.assign(
 )
 
 function NewSessionPreview() {
+  const language = useLanguage()
   const [wordmark, setWordmark] = createSignal(createWordmarkState(false))
   const dispatchWordmark = (event: WordmarkEvent) =>
     untrack(() => setWordmark(transitionWordmark(wordmark(), event).state))
@@ -229,7 +232,7 @@ function NewSessionPreview() {
         data-component="new-session"
         class="relative isolate flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
       >
-        <div class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
+        <div data-slot="draft-stage" class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
             <NewSessionWordmark
               ref={() => undefined}
@@ -237,8 +240,14 @@ function NewSessionPreview() {
               onEvent={dispatchWordmark}
               play
               sound={() => false}
+              brand={{
+                showGame: language.t("home.wordmarkGame.show"),
+                hideGame: language.t("home.wordmarkGame.hide"),
+                interact: language.t("home.wordmarkGame.interact"),
+              }}
             />
-            <div class="mt-8 flex flex-col gap-3">
+            <div data-slot="draft-controls" class="mt-8 flex flex-col gap-3">
+              <h1 data-slot="draft-heading">{language.t("command.session.new")}</h1>
               <div data-slot="new-session-composer" class="flex flex-col gap-1">
                 <div class="relative z-10">
                   <Composer model={prompt.controller} />
@@ -354,7 +363,7 @@ export default {
   },
   args: {
     egress: "direct",
-    kit: "graphite",
+    kit: "azure-pixel",
     content: "new-session",
     updateReady: false,
   },

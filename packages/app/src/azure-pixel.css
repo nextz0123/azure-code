@@ -1,0 +1,332 @@
+/* Pixel is a skin for the real controls. The game keeps its own coordinate system. */
+[data-mark="pixel"],
+[data-slot="draft-heading"],
+[data-slot="home-empty-logo"],
+[data-slot="home-empty-start"] {
+  display: none;
+}
+
+@property --azure-beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes azure-orbit {
+  to {
+    --azure-beam: 360deg;
+  }
+}
+@keyframes azure-lift {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+:root[data-larp-theme="azure-pixel"] {
+  --larp-shadow: 0 16px 42px -20px #000b;
+
+  [data-mark="coral"] {
+    display: none;
+  }
+  [data-mark="pixel"] {
+    display: inline;
+  }
+  .larpcode-brand-mark {
+    border: 0;
+    background: none;
+  }
+  .larpcode-brand-mark svg {
+    height: 20px;
+  }
+  .larpcode-titlebar {
+    background: var(--kit-bg-subtle);
+  }
+  .larpcode-titlebar::after {
+    background: #ffffff14;
+  }
+
+  :is(.larpcode-brand-name, .larpcode-popover-title, .larpcode-popover-label, .larpcode-sidebar-version) {
+    font-family: var(--azure-display);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+  }
+  .larpcode-brand-name {
+    color: #d8d8e0;
+    font-size: 13px;
+  }
+  .larpcode-sidebar {
+    border-radius: 18px;
+    background: linear-gradient(170deg, #101014, #08080a 72%);
+    box-shadow: inset 0 1px #ffffff0d;
+  }
+  .larpcode-sidebar-nav {
+    gap: 5px;
+  }
+  .larpcode-sidebar-item {
+    border-radius: 10px;
+  }
+  .larpcode-sidebar-item[data-action="vertical-tabs-new-session"] {
+    background: #fafafa;
+    color: #050506;
+    border-radius: 24px;
+    min-height: 36px;
+    margin-bottom: 5px;
+  }
+  .larpcode-sidebar-item[data-action="vertical-tabs-new-session"]:hover {
+    box-shadow: 0 4px 20px -7px #ffffff59;
+  }
+  .larpcode-sidebar-item[data-action="vertical-tabs-new-session"] svg {
+    color: inherit;
+  }
+  .larpcode-sidebar-tabs [data-titlebar-tab][data-active="true"] {
+    box-shadow: inset 2px 0 var(--kit-accent);
+  }
+  .larpcode-popover-content {
+    border-radius: 16px;
+  }
+  .larpcode-theme-option[aria-pressed="true"] {
+    border-color: var(--kit-accent);
+  }
+
+  [data-component="new-session"] {
+    container: draft / size;
+  }
+  [data-slot="home-projects-heading"] {
+    font: 400 16px/1.3 var(--azure-display);
+    letter-spacing: -0.05em;
+  }
+  [data-slot="home-panel"] aside:has([data-slot="home-projects-heading"]) {
+    height: auto;
+    max-height: calc(100cqh - 80px);
+    padding: 18px 12px;
+    border: 1px solid var(--kit-border-base);
+    border-radius: 20px;
+    background: linear-gradient(160deg, #101014, #08080a);
+  }
+  [data-slot="home-empty"] {
+    padding-block: clamp(44px, 12cqh, 140px) 36px;
+    gap: 8px;
+  }
+  [data-slot="home-empty-logo"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 12px;
+    font: 400 clamp(22px, 3cqw, 30px) / 1.25 var(--azure-display);
+    letter-spacing: -0.06em;
+  }
+  [data-slot="home-empty-logo"] svg {
+    width: 78px;
+  }
+  [data-slot="home-empty-start"] {
+    display: block;
+    margin-top: 12px;
+    padding: 12px 24px;
+    border-radius: 99px;
+    font: 400 13px / var(--line-height-compact) var(--azure-display);
+    background: #fafafa;
+    color: #050506;
+    cursor: pointer;
+  }
+  [data-slot="home-empty-start"]:hover {
+    box-shadow: 0 6px 24px -8px #fff7;
+  }
+  [data-slot="home-session-row-container"] {
+    background: var(--kit-bg-base);
+  }
+  [data-slot="home-panel"]:has([data-slot="home-empty"]) [data-slot="home-search-bar"] {
+    background: transparent;
+  }
+
+  [data-component="new-session"],
+  [data-slot="home-panel"] {
+    background-color: #000;
+    background-image:
+      radial-gradient(ellipse at 50% 45%, transparent 40%, #000b 100%),
+      radial-gradient(ellipse 66% 56% at 50% 0%, #ffffff0c, transparent),
+      radial-gradient(circle, #ffffff1a 1px, transparent 1.15px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      17px 17px;
+  }
+
+  [data-slot="draft-stage"]:has([data-slot="azure-home-brand"]) {
+    inset: 0;
+    overflow-y: auto;
+    padding: 28px clamp(16px, 3cqw, 40px) 84px;
+    align-items: safe center;
+
+    > div {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: clamp(210px, 25cqw, 276px) minmax(0, 1fr);
+      gap: clamp(24px, 3.5cqw, 44px);
+      align-items: center;
+    }
+    [data-component="new-session-wordmark"] {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      align-self: stretch;
+      min-height: clamp(288px, 45cqh, 390px);
+      background: linear-gradient(165deg, #101014, #08080a 78%);
+      border: 1px solid #ffffff1c;
+      border-radius: 22px;
+      box-shadow:
+        inset 0 1px #ffffff12,
+        0 22px 50px #000b;
+    }
+    [data-component="new-session-wordmark"]::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      border-radius: inherit;
+      padding: 1px;
+      background: conic-gradient(from var(--azure-beam), transparent, #fff8 40deg, transparent 96deg);
+      mask:
+        linear-gradient(white 0 0) content-box,
+        linear-gradient(white 0 0);
+      mask-composite: exclude;
+    }
+    [data-slot="wordmark-box"] {
+      aspect-ratio: auto;
+      width: 100%;
+    }
+    [data-slot="azure-home-brand"] {
+      position: static;
+      flex-direction: column;
+      gap: 20px;
+      font: 400 clamp(22px, 3cqw, 30px) / 1.2 var(--azure-display);
+      letter-spacing: -0.06em;
+    }
+    [data-slot="azure-home-brand"] svg {
+      width: clamp(78px, 10cqw, 104px);
+      filter: none;
+    }
+    [data-slot="wordmark-game-toggle"] {
+      position: static;
+      transform: none;
+      order: 1;
+      margin-top: 12px;
+      padding: 5px 12px;
+      color: var(--kit-text-muted);
+      border: 1px solid var(--kit-border-base);
+      border-radius: 99px;
+      font-size: 12px;
+      max-width: 94%;
+      white-space: normal;
+    }
+    [data-slot="draft-controls"] {
+      min-width: 0;
+      margin-top: 0;
+      gap: 16px;
+    }
+    [data-slot="draft-heading"] {
+      display: block;
+      font: 400 clamp(23px, 3.3cqw, 32px) / 1.25 var(--azure-display);
+      letter-spacing: -0.055em;
+      padding-inline-end: 22%;
+      color: white;
+      text-wrap: balance;
+    }
+    [data-slot="new-session-composer"] {
+      gap: 13px;
+    }
+    [data-slot="draft-location"] {
+      padding: 6px 12px;
+      background: var(--kit-bg-layer-01);
+      border: 1px solid var(--kit-border-base);
+      border-radius: 12px;
+    }
+  }
+
+  [data-component="composer"] {
+    background: linear-gradient(160deg, #101014, #0d0d11);
+    border-radius: 16px;
+    box-shadow: inset 0 1px #ffffff09;
+  }
+  [data-component="composer"]:focus-within {
+    border-color: #8be7cd99;
+    outline: none;
+    box-shadow:
+      0 0 0 2px #8be7cd10,
+      0 10px 38px -20px #8be7cd38;
+  }
+  [data-action="composer-submit"]:not(:disabled) {
+    background: #fafafa;
+    color: #050506;
+    border-radius: 99px;
+  }
+  [data-component="composer-mascot"] {
+    filter: grayscale(1) brightness(1.38);
+  }
+  [data-slot="session-location-bar"] {
+    background: var(--kit-bg-subtle);
+  }
+  :is([data-component="dialog-v2"] [data-slot="dialog-container"], .settings-screen, [data-slot="home-panel"]) {
+    border: 1px solid var(--kit-border-base);
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-larp-theme="azure-pixel"]:not([data-motion="reduce"]) {
+    [data-component="new-session-wordmark"]:has([data-slot="azure-home-brand"])::after {
+      animation: azure-orbit 6s linear infinite;
+    }
+    :is([data-slot="azure-home-brand"], [data-slot="home-empty-logo"]) svg {
+      animation: azure-lift 4.2s steps(6) infinite;
+    }
+  }
+}
+
+@container draft (width < 790px) or (height < 466px) {
+  :root[data-larp-theme="azure-pixel"] [data-slot="draft-stage"]:has([data-slot="azure-home-brand"]) {
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    [data-component="new-session-wordmark"] {
+      min-height: 0;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 14px 18px;
+      gap: 10px;
+      border-radius: 16px;
+    }
+    [data-slot="wordmark-box"] {
+      width: auto;
+      margin: 0;
+    }
+    [data-slot="azure-home-brand"] {
+      flex-direction: row;
+      font-size: clamp(16px, 4.4cqw, 25px);
+      gap: 10px;
+    }
+    [data-slot="azure-home-brand"] svg {
+      width: clamp(30px, 8cqw, 52px);
+    }
+    [data-slot="wordmark-game-toggle"] {
+      margin-top: 0;
+      flex: none;
+      max-width: 40%;
+    }
+  }
+}
+@container draft (width < 390px) {
+  :root[data-larp-theme="azure-pixel"] [data-slot="draft-stage"]:has([data-slot="azure-home-brand"]) {
+    [data-component="new-session-wordmark"] {
+      flex-direction: column;
+      padding: 10px 6px;
+    }
+    [data-slot="wordmark-game-toggle"] {
+      max-width: 100%;
+    }
+  }
+}

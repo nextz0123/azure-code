@@ -114,7 +114,7 @@ export function NewSessionView(props: {
           active={props.composer.state.drag === "active"}
           input={props.composer.model.selection.current()?.capabilities.input}
         />
-        <div class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
+        <div data-slot="draft-stage" class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
             <NewSessionWordmark
               ref={setLogo}
@@ -128,7 +128,8 @@ export function NewSessionView(props: {
                 interact: language.t("home.wordmarkGame.interact"),
               }}
             />
-            <div class="mt-8 flex flex-col gap-3">
+            <div data-slot="draft-controls" class="mt-8 flex flex-col gap-3">
+              <h1 data-slot="draft-heading">{language.t("command.session.new")}</h1>
               <div data-slot="new-session-composer" class="flex flex-col gap-1">
                 <div class="relative z-10">
                   <Composer model={props.composer} />
@@ -436,7 +437,7 @@ function NewSessionLocation(props: {
   const fitted = createMemo(() => fitPath(path(), layout.width, layout.font))
 
   return (
-    <div class="relative flex min-h-9 min-w-0 items-center gap-3 ps-2 pe-1.5 text-[13px] font-[440] leading-[var(--line-height-compact)] tracking-[-0.04px]">
+    <div data-slot="draft-location" class="relative flex min-h-9 min-w-0 items-center gap-3 ps-2 pe-1.5 text-[13px] font-[440] leading-[var(--line-height-compact)] tracking-[-0.04px]">
       <div class="flex min-w-0 max-w-full flex-wrap items-center gap-x-0 gap-y-1 py-1.5">
         <div class="flex min-w-0 max-w-full items-center">
           <Tooltip

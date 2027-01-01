@@ -122,6 +122,11 @@ suitable for production or sensitive data work.
   for `opencode.ai` requests. Distributed under the MIT License,
   Copyright (c) 2026 curl_cffi developers:
   <https://github.com/lexiforest/curl-impersonate>.
+- **Silkscreen** is used for the Azure Pixel headings and the Windows wizard.
+  Copyright 2001 The Silkscreen Project Authors. The unmodified regular face
+  and its [SIL Open Font License 1.1](https://github.com/google/fonts/tree/main/ofl/silkscreen)
+  are in `packages/app/public/assets/silkscreen/`. Windows installations include
+  `Silkscreen-OFL.txt`. Body and code font preferences remain independent.
 - **Electron** and other npm dependencies — see the respective package
   licenses in `node_modules` and the Electron license at
   <https://github.com/electron/electron/blob/main/LICENSE>.

@@ -15,8 +15,17 @@ beforeEach(() => {
 })
 
 describe("theme preload", () => {
+  test("moves the old automatic default to Pixel once and respects a later switch back", () => {
+    localStorage.setItem("larpcode:theme", "azure-coral")
+    run()
+    expect(document.documentElement.dataset.larpTheme).toBe("azure-pixel")
+    localStorage.setItem("larpcode:theme", "azure-coral")
+    run()
+    expect(document.documentElement.dataset.larpTheme).toBe("azure-coral")
+  })
+
   test.each([
-    { stored: undefined, theme: "azure-coral", family: "dark", background: "#0f0808" },
+    { stored: undefined, theme: "azure-pixel", family: "dark", background: "#000000" },
     { stored: "larpcode-azure-coral", theme: "azure-coral", family: "dark", background: "#0f0808" },
     { stored: "graphite", theme: "graphite", family: "dark", background: "#101214" },
     { stored: "larpcode-slate", theme: "slate", family: "dark", background: "#0d151c" },
@@ -29,7 +38,7 @@ describe("theme preload", () => {
     { stored: "sakura", theme: "porcelain", family: "light", background: "#fbf8f3" },
     { stored: "cloud", theme: "mist", family: "light", background: "#f2f8fc" },
     { stored: "clear", theme: "graphite", family: "dark", background: "#101214" },
-    { stored: "tokyonight", theme: "azure-coral", family: "dark", background: "#0f0808" },
+    { stored: "tokyonight", theme: "azure-pixel", family: "dark", background: "#000000" },
   ])("paints $stored as $theme in $family", ({ stored, theme, family, background }) => {
     if (stored) localStorage.setItem("larpcode:theme", stored)
     run()
@@ -49,7 +58,7 @@ describe("theme preload", () => {
     localStorage.setItem("opencode-theme-id", "nightowl")
     run()
 
-    expect(document.documentElement.dataset.theme).toBe("larpcode-azure-coral")
-    expect(localStorage.getItem("larpcode:theme")).toBe("azure-coral")
+    expect(document.documentElement.dataset.theme).toBe("larpcode-azure-pixel")
+    expect(localStorage.getItem("larpcode:theme")).toBe("azure-pixel")
   })
 })

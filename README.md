@@ -8,6 +8,12 @@ Assistente de programação com interface desktop e linha de comando.
 
 O Azure Code permite abrir projetos locais, conversar sobre o código e acompanhar alterações nos arquivos. Você pode conectar seu provedor de IA ou usar um modelo local. A disponibilidade e os limites de uso dependem do provedor escolhido.
 
+## Aparência e instalação
+
+O tema **Azure Pixel** combina fundo preto, títulos pixelados e detalhes em verde-menta. No menu de temas da barra superior, você pode voltar ao **Azure Coral** ou escolher outra paleta. A fonte dos títulos não altera as fontes do editor nem do terminal.
+
+No Windows x64, abra `AzureCode-Setup.exe` para escolher a pasta e o atalho. Por padrão, o assistente instala o aplicativo só para o usuário atual. A opção `/ALLUSERS` abre o instalador avançado do Inno Setup. Os modos `/SILENT` e `/VERYSILENT` continuam disponíveis para automação.
+
 ## Executar em desenvolvimento
 
 Instale o [Bun](https://bun.sh/) na versão indicada em [package.json](package.json). Na raiz do projeto, instale as dependências e inicie o aplicativo.
@@ -27,6 +33,6 @@ O aplicativo desktop usa um perfil próprio. As atualizações automáticas do d
 
 ## Créditos e licença
 
-O Azure Code é um projeto independente baseado no [LarpCode](https://github.com/Tazmyan/LarpCode), que deriva do [OpenCode](https://github.com/anomalyco/opencode). A identidade visual usa um emblema geométrico coral próprio.
+O Azure Code é um projeto independente baseado no [LarpCode](https://github.com/Tazmyan/LarpCode), que deriva do [OpenCode](https://github.com/anomalyco/opencode). O ícone do sistema mantém o emblema coral. O tema Pixel e o assistente de instalação usam uma versão pixelada da letra A.
 
 [Licença MIT](LICENSE) · [Atribuições e componentes de terceiros](THIRD_PARTY_NOTICES.md)
