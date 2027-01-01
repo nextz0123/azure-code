@@ -206,6 +206,9 @@ type PlatformBase = {
   /** Force focus styles on interactive elements through desktop devtools (desktop only) */
   setForceFocus?(enabled: boolean): Promise<void>
 
+  /** Keep the desktop companion in sync with running sessions. */
+  setRimuruWorking?(working: boolean): Promise<void>
+
   /** Read sessions saved by an installed OpenCode through the desktop main process (desktop only). */
   opencodeImport?: {
     list(): Promise<OpenCodeImportList>

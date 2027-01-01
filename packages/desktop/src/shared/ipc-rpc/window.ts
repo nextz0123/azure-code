@@ -7,6 +7,7 @@ export const WindowThemeReady = Rpc.make("WindowThemeReady")
 export const WindowRequestMicrophone = Rpc.make("WindowRequestMicrophone", { success: Schema.Boolean })
 
 export const WindowSetVoiceCallActive = Rpc.make("WindowSetVoiceCallActive", { payload: { active: Schema.Boolean } })
+export const WindowSetRimuruWorking = Rpc.make("WindowSetRimuruWorking", { payload: { working: Schema.Boolean } })
 
 export const WindowGetFocused = Rpc.make("WindowGetFocused", { success: Schema.Boolean })
 
@@ -52,6 +53,7 @@ export const WindowSetTrafficLightsPosition = Rpc.make("WindowSetTrafficLightsPo
 export const WindowRpcs = RpcGroup.make(
   WindowRequestMicrophone,
   WindowSetVoiceCallActive,
+  WindowSetRimuruWorking,
   WindowThemeReady,
   WindowGetFocused,
   WindowGetFullscreen,

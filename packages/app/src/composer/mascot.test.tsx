@@ -1,38 +1,48 @@
 import { expect, test } from "bun:test"
 import { render } from "solid-js/web"
 import { ComposerMascot, Rimuru } from "./mascot"
+import { initialRimuru, rimuruFace, transitionRimuru } from "./rimuru-machine"
 
-test.each([false, true])("Rimuru reflects submit state without catching focus (working=%s)", (working) => {
-  const host = document.createElement("div")
-  const dispose = render(() => <ComposerMascot working={working} />, host)
+test("the composer pet responds to hover and clicks without submitting the prompt", async () => {
+  const host = document.createElement("form")
+  let submitted = false
+  host.addEventListener("submit", (event) => { event.preventDefault(); submitted = true })
+  const dispose = render(() => <ComposerMascot />, host)
   try {
-    const pet = host.querySelector('[data-pet="rimuru"]')!
-    expect(pet.getAttribute("aria-hidden")).toBe("true")
-    expect(pet.hasAttribute("data-working")).toBe(working)
-    expect(pet.querySelector("[tabindex],button,a,input")).toBeNull()
-    expect(pet.querySelectorAll("[data-face]")).toHaveLength(3)
-  } finally {
-    dispose()
-  }
+    const button = host.querySelector("button")!
+    expect(button.type).toBe("button")
+    expect(host.querySelector('[data-pet="rimuru"]')?.getAttribute("data-face")).toBe("resting")
+    await Promise.resolve()
+    button.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true }))
+    await Promise.resolve()
+    button.click()
+    expect(submitted).toBe(false)
+  } finally { dispose() }
 })
 
-test("the welcome and composer mascots do not share gradient references", () => {
+test("welcome and composer use crisp pixel sprites", async () => {
   const host = document.createElement("div")
-  const dispose = render(
-    () => (
-      <>
-        <Rimuru />
-        <ComposerMascot />
-      </>
-    ),
-    host,
-  )
+  const dispose = render(() => <><Rimuru /><ComposerMascot working /></>, host)
   try {
-    const ids = [...host.querySelectorAll("defs [id]")].map((node) => node.id)
-    expect(new Set(ids).size).toBe(2)
-    expect(host.querySelectorAll('[data-component="composer-mascot"]')).toHaveLength(1)
-    expect(host.querySelectorAll('[data-component="welcome-mascot"]')).toHaveLength(1)
-  } finally {
-    dispose()
-  }
+    await Promise.resolve()
+    expect(host.querySelectorAll('svg[shape-rendering="crispEdges"]')).toHaveLength(2)
+    expect(host.querySelector('[data-working]')?.getAttribute("data-face")).toBe("focused")
+  } finally { dispose() }
+})
+
+test("completion celebrates and a new run supersedes it", () => {
+  const working = transitionRimuru(initialRimuru, { type: "work.started" })
+  const done = transitionRimuru(working, { type: "work.finished" })
+  expect(rimuruFace(done)).toBe("celebrating")
+  const restarted = transitionRimuru(done, { type: "work.started" })
+  expect(transitionRimuru(restarted, { type: "celebration.ended" })).toBe(restarted)
+  expect(rimuruFace(transitionRimuru(done, { type: "celebration.ended" }))).toBe("resting")
+})
+
+test("a poke recovers correctly after the pointer leaves", () => {
+  const over = transitionRimuru(initialRimuru, { type: "pointer.entered" })
+  const poked = transitionRimuru(over, { type: "pet.clicked" })
+  const left = transitionRimuru(poked, { type: "pointer.left" })
+  expect(rimuruFace(left)).toBe("surprised")
+  expect(rimuruFace(transitionRimuru(left, { type: "pet.recovered" }))).toBe("resting")
 })

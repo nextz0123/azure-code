@@ -25,6 +25,7 @@ import { TabsProvider } from "@/shell/tabs/tabs"
 import { ErrorPage } from "@/shell/errors/error"
 import { AppRoutes, File, preloadRoute } from "@/shell/routes/routes"
 import { PluginRoot } from "@/runtime/plugin/root"
+import { RimuruDesktopActivity } from "@/composer/rimuru-activity"
 
 export { preloadRoute }
 
@@ -103,6 +104,7 @@ export function AppInterface(props: {
       <GlobalProvider>
         <ProjectIconsProvider>
           <BodyTypography />
+          <RimuruDesktopActivity />
           <CommandProvider>
             <DesktopCommands />
             <VoiceProvider>

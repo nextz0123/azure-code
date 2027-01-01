@@ -74,6 +74,7 @@ export const registerIpcHandlers = Effect.gen(function* () {
 
     const post = () => {
       if (win.isDestroyed() || win.webContents.isDestroyed()) return
+      if (!isRendererUrl(win.webContents.getURL())) return
       const channel = new MessageChannelMain()
       handoff.bind(win.webContents, channel.port1)
       win.webContents.postMessage(IpcTransportPort, null, [channel.port2])

@@ -14,6 +14,7 @@ import {
 import { storedZoomLevel } from "../windows/defaults"
 import { focusWindow, showWindow } from "../windows/focus"
 import { sender } from "./context"
+import { setRimuruWorking } from "../windows/rimuru"
 
 export const windowHandlers = WindowRpcs.toLayer(
   Effect.gen(function* () {
@@ -28,6 +29,8 @@ export const windowHandlers = WindowRpcs.toLayer(
         Effect.sync(() => {
           sender(handoff, context).setBackgroundThrottling(!active)
         }),
+      WindowSetRimuruWorking: ({ working }, context) =>
+        Effect.sync(() => setRimuruWorking(BrowserWindow.fromWebContents(sender(handoff, context)), working)),
       WindowThemeReady: (_args, context) =>
         Effect.sync(() => {
           const win = BrowserWindow.fromWebContents(sender(handoff, context))

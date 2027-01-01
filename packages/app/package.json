@@ -9,6 +9,7 @@
     "./desktop-menu": "./src/shell/commands/desktop-menu.ts",
     "./i18n/desktop-native": "./src/runtime/i18n/desktop-native.ts",
     "./larpcode-themes": "./src/larpcode-themes.ts",
+    "./rimuru-pixel": "./src/composer/rimuru-pixel.ts",
     "./vite": "./vite.js",
     "./index.css": "./src/index.css"
   },

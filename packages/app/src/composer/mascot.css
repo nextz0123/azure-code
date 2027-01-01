@@ -1,49 +1,28 @@
-/* No pointer targets or animation timers. Focus and the real submit state drive the expression. */
 [data-pet="rimuru"] {
   display: block;
   pointer-events: none;
   user-select: none;
   isolation: isolate;
-  aspect-ratio: 160 / 116;
+  aspect-ratio: 32 / 24;
   flex: none;
   position: relative;
   width: 108px;
-}
-
-[data-component="composer-mascot"] {
-  position: absolute;
-  inset-block-end: calc(100% - 3px);
-  inset-inline-end: clamp(12px, 8%, 100px);
-  width: clamp(47px, 5vw, 72px);
 }
 
 [data-pet="rimuru"] [data-slot="mascot-body"] {
   position: relative;
   display: block;
   width: 100%;
-  overflow: visible;
-  transform-origin: 50% 93%;
+  transform-origin: 50% 85%;
   filter: drop-shadow(0 2px 2px #07172566);
 }
-
+[data-pet="rimuru"] svg { display: block; width: 100%; }
 [data-pet="rimuru"] [data-slot="mascot-glow"] {
   position: absolute;
-  inset: 30% -22% -15%;
+  inset: 55% 0 -3%;
   border-radius: 50%;
   background: radial-gradient(ellipse, #5fcfff45, #5ebbff14 45%, transparent 72%);
 }
-
-[data-pet="rimuru"] [data-face]:not([data-face="happy"]),
-[data-pet="rimuru"][data-working] [data-face="happy"],
-:not(:focus-within):not(:hover) > [data-component="composer-mascot"]:not([data-working]) [data-face="happy"] {
-  display: none;
-}
-
-[data-pet="rimuru"][data-working] [data-face="focused"],
-:not(:focus-within):not(:hover) > [data-component="composer-mascot"]:not([data-working]) [data-face="resting"] {
-  display: inline;
-}
-
 [data-pet="rimuru"] [data-slot="mascot-sparks"] i {
   position: absolute;
   width: 7%;
@@ -52,70 +31,73 @@
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   opacity: 0;
 }
-[data-pet="rimuru"] i:nth-child(1) {
-  inset: 57% auto auto -6%;
+[data-pet="rimuru"] i:nth-child(1) { inset: 57% auto auto -6%; }
+[data-pet="rimuru"] i:nth-child(2) { inset: 32% -6% auto auto; }
+[data-pet="rimuru"] i:nth-child(3) { inset: 11% 10% auto auto; }
+
+[data-slot="rimuru-track"] {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% - 3px);
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
 }
-[data-pet="rimuru"] i:nth-child(2) {
-  inset: 32% -6% auto auto;
-  --delay: -1.7s;
+[data-slot="rimuru-interaction"] {
+  position: absolute;
+  inset-block-end: 0;
+  left: 86%;
+  transform: translateX(-50%);
+  width: clamp(47px, 5vw, 72px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 40%;
 }
-[data-pet="rimuru"] i:nth-child(3) {
-  inset: 11% 10% auto auto;
-  --delay: -3.4s;
-}
+[data-slot="rimuru-interaction"] [data-pet="rimuru"] { width: 100%; }
+[data-slot="rimuru-interaction"]:focus-visible { outline: 2px solid #8bdcff; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduce"]) [data-pet="rimuru"] {
-    [data-slot="mascot-body"] {
-      animation: rimuru-rest 4.2s ease-in-out infinite;
-    }
-    &[data-working] [data-slot="mascot-body"] {
-      animation: rimuru-hop 1.65s ease-in-out infinite;
-    }
-    [data-slot="mascot-sparks"] i {
-      animation: rimuru-spark 5.2s var(--delay, 0s) ease-out infinite;
-    }
+  :root:not([data-motion="reduce"]) [data-slot="rimuru-interaction"] {
+    animation: rimuru-walk 14s steps(32, end) infinite;
+    &:hover, &:focus-visible { animation-play-state: paused; }
+    [data-slot="mascot-body"] { animation: rimuru-hop 1.4s ease-in-out infinite; }
+    &[data-activity="working"] [data-slot="mascot-body"] { animation-duration: .8s; }
+    &[data-activity="done"] [data-slot="mascot-body"] { animation: rimuru-celebrate .75s ease-in-out infinite; }
+    [data-face="surprised"] [data-slot="mascot-body"] { animation: rimuru-poke .7s ease-out; }
+    &[data-activity="done"] [data-slot="mascot-sparks"] i,
+    [data-face="surprised"] [data-slot="mascot-sparks"] i { animation: rimuru-spark .8s ease-out infinite; }
+  }
+  :root:not([data-motion="reduce"]) [data-component="welcome-mascot"] [data-slot="mascot-body"] {
+    animation: rimuru-breathe 3s ease-in-out infinite;
   }
 }
-
-@keyframes rimuru-rest {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  52% {
-    transform: scale(1.035, 0.942);
-  }
+@keyframes rimuru-walk {
+  0%, 100% { left: 86%; }
+  50% { left: 14%; }
 }
-
 @keyframes rimuru-hop {
-  0%,
-  60%,
-  100% {
-    transform: none;
-  }
-  9%,
-  45% {
-    transform: scale(1.08, 0.86);
-  }
-  26% {
-    transform: translateY(-12%) scale(0.94, 1.06);
-  }
+  0%, 65%, 100% { transform: none; }
+  12%, 48% { transform: scale(1.09, .88); }
+  29% { transform: translateY(-10px) scale(.96, 1.04); }
 }
-
+@keyframes rimuru-celebrate {
+  0%, 100% { transform: scale(1.08, .9); }
+  50% { transform: translateY(-17px) scale(.95, 1.06); }
+}
+@keyframes rimuru-poke {
+  0%, 100% { transform: none; }
+  25% { transform: translateY(-14px) rotate(-8deg); }
+  55% { transform: scale(1.1, .84); }
+}
+@keyframes rimuru-breathe {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.025, .96); }
+}
 @keyframes rimuru-spark {
-  0%,
-  38%,
-  100% {
-    opacity: 0;
-    transform: translateY(3px) scale(0.5);
-  }
-  14% {
-    opacity: 0.9;
-    transform: translateY(-2px);
-  }
-  32% {
-    opacity: 0;
-    transform: translateY(-9px) scale(0.4);
-  }
+  0% { opacity: 0; transform: translateY(3px) scale(.5); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-12px) scale(.4); }
 }
