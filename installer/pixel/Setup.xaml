@@ -66,7 +66,8 @@
           <Button Name="MinButton" DockPanel.Dock="Right" Style="{StaticResource Chrome}" AutomationProperties.Name="Minimizar" Content="−"/>
         </DockPanel>
       </Border>
-      <Border Grid.Row="1" IsHitTestVisible="False">
+      <Grid Name="WaterBackground" Grid.Row="1" IsHitTestVisible="False">
+      <Border Opacity=".65" IsHitTestVisible="False">
         <Border.Background>
           <DrawingBrush TileMode="Tile" Viewport="0,0,17,17" ViewportUnits="Absolute">
             <DrawingBrush.Drawing>
@@ -78,6 +79,7 @@
           </DrawingBrush>
         </Border.Background>
       </Border>
+      </Grid>
       <Grid Grid.Row="1" Margin="28,25">
         <Grid.ColumnDefinitions><ColumnDefinition Width="276"/><ColumnDefinition Width="30"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <Border CornerRadius="22" BorderThickness="1">
@@ -88,11 +90,13 @@
             <GradientStop Color="#303038" Offset="0"/><GradientStop Color="#86868D" Offset=".24"/>
             <GradientStop Color="#303038" Offset=".5"/><GradientStop Color="#202028" Offset="1"/>
           </LinearGradientBrush></Border.BorderBrush>
+          <Grid Name="WaterPanelHost">
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
             <Image Name="Logo" Width="100" Height="100" Source="{StaticResource Mark}" RenderOptions.EdgeMode="Aliased"/>
             <TextBlock HorizontalAlignment="Center" Text="Azure Code" FontFamily="{DynamicResource Pixel}" FontSize="28" Margin="0,20,0,12"/>
             <TextBlock Name="Version" Foreground="#A0A0B2" HorizontalAlignment="Center"/>
           </StackPanel>
+          </Grid>
         </Border>
         <Grid Grid.Column="2" Margin="0,8,2,6">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -133,11 +137,10 @@
             <StackPanel>
               <DockPanel>
                 <TextBlock Name="Percent" DockPanel.Dock="Right" FontFamily="{DynamicResource Pixel}" Foreground="#8BE7CD"/>
-                <TextBlock Name="Phase" Text="Preparando arquivos" FontWeight="SemiBold"/>
+                <TextBlock Text="Instalando o Azure Code" FontWeight="SemiBold"/>
               </DockPanel>
-              <Border Height="6" Background="#303038" CornerRadius="3" Margin="0,16,0,0">
-                <Border Name="Bar" Background="#FAFAFA" CornerRadius="3" HorizontalAlignment="Left" Width="0"/>
-              </Border>
+              <Grid Name="WaterMeterHost" Height="49" Margin="0,16,0,0"/>
+              <TextBlock Name="Phase" Text="Preparando arquivos" Foreground="#9BB2C3" Margin="0,12,0,0"/>
             </StackPanel>
           </Border>
           <TextBlock Name="ErrorMessage" Grid.Row="2" Foreground="#FCA5A5" TextWrapping="Wrap" Margin="0,2,0,8"/>

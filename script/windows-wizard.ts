@@ -43,5 +43,5 @@ export async function buildWizard(version: string) {
     "/win32icon:" + path.resolve("packages/desktop/resources/icons/icon.ico"),
     "/out:" + path.resolve("installer/dist/AzureCode-Setup.exe"),
   ]
-  await $`${csc} ${flags} ${refs} ${resources} ${path.resolve("installer/pixel/Setup.cs")} ${info}`
+  await $`${csc} ${flags} ${refs} ${resources} ${path.resolve("installer/pixel/Setup.cs")} ${path.resolve("installer/pixel/WaterScene.cs")} ${info}`
 }

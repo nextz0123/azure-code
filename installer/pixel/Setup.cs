@@ -26,6 +26,7 @@ internal sealed class Setup
     readonly string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
     readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
     Window window;
+    WaterScene waterMeter;
     string destination;
     StreamReader log;
 
@@ -112,6 +113,10 @@ internal sealed class Setup
         Extract("Silkscreen-Regular.ttf");
         Extract("OFL.txt");
         using (var stream = Resource("Setup.xaml")) window = (Window)XamlReader.Load(stream);
+        Get<Grid>("WaterBackground").Children.Insert(0, new WaterScene(WaterScene.SceneKind.Background));
+        Get<Grid>("WaterPanelHost").Children.Insert(0, new WaterScene(WaterScene.SceneKind.Panel));
+        waterMeter = new WaterScene(WaterScene.SceneKind.Meter);
+        Get<Grid>("WaterMeterHost").Children.Add(waterMeter);
         window.Resources["Pixel"] = new FontFamily(new Uri(folder + Path.DirectorySeparatorChar), "./#Silkscreen");
         var area = SystemParameters.WorkArea;
         double scale = Math.Min(1, Math.Min(area.Width / window.Width, area.Height / window.Height));
@@ -165,11 +170,10 @@ internal sealed class Setup
 
     void ShowProgress(int percent)
     {
-        var bar = Get<Border>("Bar");
-        bar.Width = ((Border)bar.Parent).ActualWidth * percent / 100.0;
+        waterMeter.Progress = percent / 100.0;
         Text("Percent").Text = percent + "%";
         Text("Phase").Text = percent == 100 ? "Instalação concluída" : percent >= 98 ? "Finalizando" :
-            percent == 0 ? "Preparando arquivos" : "Instalando o Azure Code";
+            percent == 0 ? "Preparando arquivos" : "Copiando arquivos";
     }
 
     void ReadProgress()
