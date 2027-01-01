@@ -2,6 +2,12 @@ import { $ } from "bun"
 import path from "node:path"
 import { writeFile } from "node:fs/promises"
 
+export async function buildUpdateCheck() {
+  const csc = path.join(process.env.WINDIR ?? "C:/Windows", "Microsoft.NET/Framework64/v4.0.30319/csc.exe")
+  const output = "/out:" + path.resolve("installer/dist/PrepareUpdate.exe")
+  await $`${csc} /nologo /target:winexe /platform:x64 /optimize+ ${output} ${path.resolve("installer/pixel/PrepareUpdate.cs")}`
+}
+
 // Use the Windows .NET Framework compiler and WPF, with no external runtime downloads.
 export async function buildWizard(version: string) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Invalid installer version")

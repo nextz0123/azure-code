@@ -1,5 +1,4 @@
 /* Pixel is a skin for the real controls. The game keeps its own coordinate system. */
-[data-mark="pixel"],
 [data-slot="draft-heading"],
 [data-slot="home-empty-logo"],
 [data-slot="home-empty-start"] {
@@ -26,12 +25,6 @@
 :root[data-larp-theme="azure-pixel"] {
   --larp-shadow: 0 16px 42px -20px #000b;
 
-  [data-mark="coral"] {
-    display: none;
-  }
-  [data-mark="pixel"] {
-    display: inline;
-  }
   .larpcode-brand-mark {
     border: 0;
     background: none;

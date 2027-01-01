@@ -25,7 +25,7 @@ const desktopIconsDir = path.join(desktopDir, "icons")
 const faviconDir = path.join(repoDir, "packages/ui/src/assets/favicon")
 
 const channels = ["dev", "beta", "prod"] as const
-const background = "#0f0808"
+const background = "#081523"
 
 const source = await readFile(sourcePath, "utf8")
 

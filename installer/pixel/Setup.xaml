@@ -42,10 +42,11 @@
     </Style>
     <DrawingImage x:Key="Mark">
       <DrawingImage.Drawing>
-        <DrawingGroup>
-          <GeometryDrawing Brush="#F5F5F7" Geometry="M20 6h16v6h6v10h6v12h6v16H42V40H14v10H2V34h6V22h6V12h6zM24 18v6h-4v8h16v-8h-4v-6z"/>
-          <GeometryDrawing Brush="#8BE7CD" Geometry="M2 42h12v8H2zm40 0h12v8H42zM24 44h8v8h-8z"/>
-        </DrawingGroup>
+        <DrawingGroup><GeometryDrawing Brush="#9bdfff" Geometry="M6 48h10V32h14V20h18V10h64v10h18v12h14v16h10v40h-12v10h-20v6H38v-6H18V88H6Z"><GeometryDrawing.Pen><Pen Brush="White" Thickness="5"/></GeometryDrawing.Pen></GeometryDrawing>
+          <GeometryDrawing Brush="#59a9dd" Geometry="M10 72h12v10h16v6h84v-6h16V72h12v14h-12v8h-20v6H42v-6H22v-8H10Z"></GeometryDrawing>
+          <GeometryDrawing Brush="white" Geometry="M32 36h12V25h22v10H49v10H32Z"></GeometryDrawing>
+          <GeometryDrawing Brush="#0b2643" Geometry="M31 57h11v-8h18v8h10v9H59v-8H42v8H31zm59 0h11v-8h18v8h10v9h-11v-8h-17v8H90z"></GeometryDrawing>
+          <GeometryDrawing Brush="#ffb5d5" Geometry="M23 70h21v8H23zm93 0h21v8h-21z"></GeometryDrawing></DrawingGroup>
       </DrawingImage.Drawing>
     </DrawingImage>
     <Style x:Key="Card" TargetType="Border">
@@ -98,7 +99,7 @@
           <StackPanel>
             <TextBlock Name="Heading" Text="Instalar" FontSize="32" FontFamily="{DynamicResource Pixel}"/>
             <TextBlock Name="Subtitle" Margin="0,7,0,0" TextWrapping="Wrap" Foreground="#B8B8C5"
-                       Text="Escolha onde instalar o Azure Code neste computador."/>
+                       Text="Salve seu trabalho. A atualização fechará o Azure Code e o serviço local automaticamente."/>
           </StackPanel>
           <StackPanel Name="Options" Grid.Row="1" VerticalAlignment="Center">
             <Border Style="{StaticResource Card}" Padding="16,14">

@@ -18,7 +18,7 @@
 // installer/deps before this runs (script/fetch-installer-deps.ts and
 // script/fetch-electron.ts).
 import { $ } from "bun"
-import { buildWizard } from "./windows-wizard"
+import { buildUpdateCheck, buildWizard } from "./windows-wizard"
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { installerDepsExpectations, verifyInstallerDeps } from "../packages/util/src/larpcode-installer-deps"
@@ -192,6 +192,8 @@ const iscc = (await Promise.all(isccCandidates.map(async (file) => ((await exist
 )
 if (!iscc) throw new Error("ISCC.exe not found; install Inno Setup 6 or set ISCC")
 
+await mkdir("installer/dist", { recursive: true })
+await buildUpdateCheck()
 await $`${iscc} /DAppVersion=${version} ${path.join("installer", "LarpCode-Setup.iss")}`
 await buildWizard(version)
 console.log(`installer written to installer/dist/AzureCode-Setup.exe`)

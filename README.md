@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="packages/desktop/icons/prod/icon.png" width="144" alt="Emblema geométrico coral do Azure Code" />
+  <img src="packages/desktop/icons/prod/icon.png" width="144" alt="Rimuru em pixel art" />
 
 # Azure Code
 
@@ -14,7 +14,7 @@ O tema **Azure Pixel** combina fundo preto, títulos pixelados e detalhes em ver
 
 O mascote **Rimuru** acompanha o campo de mensagem. Ele descansa quando o campo perde o foco, sorri quando você escreve e muda de expressão durante a resposta. As animações respeitam a preferência de movimento reduzido.
 
-No Windows x64, abra `AzureCode-Setup.exe` para escolher a pasta e o atalho. Por padrão, o assistente instala o aplicativo só para o usuário atual. A opção `/ALLUSERS` abre o instalador avançado do Inno Setup. Os modos `/SILENT` e `/VERYSILENT` continuam disponíveis para automação.
+Salve seu trabalho antes de atualizar. O instalador fecha o Azure Code e o serviço local da instalação selecionada e verifica se os arquivos foram liberados. No Windows x64, abra `AzureCode-Setup.exe` para escolher a pasta e o atalho. Por padrão, o assistente instala o aplicativo só para o usuário atual. A opção `/ALLUSERS` abre o instalador avançado do Inno Setup. Os modos `/SILENT` e `/VERYSILENT` continuam disponíveis para automação.
 
 ## Executar em desenvolvimento
 
@@ -35,6 +35,6 @@ O aplicativo desktop usa um perfil próprio. As atualizações automáticas do d
 
 ## Créditos e licença
 
-O Azure Code é um projeto independente baseado no [LarpCode](https://github.com/Tazmyan/LarpCode), que deriva do [OpenCode](https://github.com/anomalyco/opencode). O ícone do sistema mantém o emblema coral. O tema Pixel e o assistente de instalação usam uma versão pixelada da letra A.
+O Azure Code é um projeto independente baseado no [LarpCode](https://github.com/Tazmyan/LarpCode), que deriva do [OpenCode](https://github.com/anomalyco/opencode). O aplicativo e o assistente de instalação usam o ícone de Rimuru em pixel art.
 
 [Licença MIT](LICENSE) · [Atribuições e componentes de terceiros](THIRD_PARTY_NOTICES.md)

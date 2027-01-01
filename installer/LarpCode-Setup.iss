@@ -125,6 +125,7 @@ Type: filesandordirs; Name: "{app}\deps\impersonate"
 Type: files; Name: "{localappdata}\{#AppName}\integrity-cache-*.json"
 
 [Files]
+Source: "dist\PrepareUpdate.exe"; Flags: dontcopy
 Source: "app\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "deps\warp\wireproxy.exe"; DestDir: "{app}\deps\warp"; Flags: ignoreversion
 Source: "deps\warp\wgcf.exe"; DestDir: "{app}\deps\warp"; Flags: ignoreversion
@@ -322,43 +323,27 @@ begin
     RegDeleteValue(HKCU, 'Environment', 'Path');
 end;
 
-// Pre-install process kill. The sidecar (opencode-cli.exe), the Electron shell
-// (electron.exe), and the bundled egress helpers under {app}\deps (tor.exe,
-// wireproxy.exe, wgcf.exe, usque.exe) can hold file locks on binaries this installer
-// needs to overwrite. Inno Setup's own "close running applications" detector
-// only recognises processes registered in Add/Remove Programs — the sidecar
-// and its Electron host aren't, so a manual re-install (double-clicking the
-// .exe while the app is open) failed with:
-//
-//   Error 5: DeleteFile failed
-//   C:\Program Files\LarpCode\desktop-pkg\resources\opencode-cli.exe
-//   Access is denied.
-//
-// Auto-updates (/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS) don't hit
-// this because the updater closes the main window and Electron tears down
-// its children; a manual re-install from the zip does. Killing the sidecar,
-// Electron, and any egress helpers under the install root before the [Files]
-// phase removes every handle. Hidden + non-fatal: a taskkill with no matching
-// process exits non-zero, which we swallow via the result-ignore below.
-procedure CurStepChanged(CurStep: TSetupStep);
+function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  ResultCode: Integer;
-  StopScript: String;
+  Code: Integer;
 begin
-  if CurStep = ssInstall then begin
-    // Kill only processes inside this install root. A global taskkill also
-    // killed the upstream OpenCode sidecar (opencode-cli.exe) and unrelated
-    // Electron apps. The sidecar, its Electron host, and the bundled egress
-    // helpers hold the files [Files] needs to replace.
-    StopScript := ExpandConstant('{tmp}\larpcode-stop.ps1');
-    SaveStringToFile(StopScript,
-      'Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith("' +
-      ExpandConstant('{app}') + '", [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }' + #13#10,
-      False);
-    Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + StopScript + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Sleep(1000);
-  end
-  else if CurStep = ssPostInstall then
+  Result := '';
+  if not FileExists(ExpandConstant('{app}\desktop-pkg\package.json')) and
+     not FileExists(ExpandConstant('{app}\desktop-pkg\resources\opencode-cli.exe')) then Exit;
+  if not FileExists(ExpandConstant('{tmp}\PrepareUpdate.exe')) then
+    ExtractTemporaryFile('PrepareUpdate.exe');
+  Log('Waiting for Azure Code and its local service to exit.');
+  if not Exec(ExpandConstant('{tmp}\PrepareUpdate.exe'), '"' + ExpandConstant('{app}') + '"',
+              ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then begin
+    Log('Update blocked before file replacement. Exit code: ' + IntToStr(Code));
+    Result := 'Azure Code files are still in use. Close the app and retry.';
+  end else
+    Log('Azure Code files released.');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
     AddCliToPath();
 end;
 
